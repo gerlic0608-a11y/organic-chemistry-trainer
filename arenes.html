@@ -1,0 +1,108 @@
+<!doctype html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="theme-color" content="#173b68">
+<title>Тренажёр по аренам</title>
+<style>
+:root{--ink:#17243a;--muted:#5b687a;--blue:#245b96;--pale:#edf5fc;--line:#d7e1eb;--good:#176b43;--bad:#a83232}
+*{box-sizing:border-box}body{margin:0;background:#f4f7fb;color:var(--ink);font:16px/1.5 system-ui,-apple-system,"Segoe UI",Arial,sans-serif}
+main{max-width:860px;margin:0 auto;padding:22px 16px 42px}.hero{background:linear-gradient(135deg,#173b68,#2e6e9f);color:#fff;border-radius:18px;padding:24px;margin-bottom:18px}
+h1{font-size:clamp(25px,5vw,36px);line-height:1.15;margin:0 0 10px}.hero p{margin:6px 0;color:#e8f1fa}.tag{display:inline-block;background:#ffffff20;border:1px solid #ffffff50;border-radius:20px;padding:3px 10px;font-size:13px;margin-bottom:10px}
+.panel,.question,.result{background:#fff;border:1px solid var(--line);border-radius:14px;padding:18px;margin:14px 0;box-shadow:0 3px 12px #16324b0a}
+.progressrow{display:flex;justify-content:space-between;gap:12px;color:var(--muted);font-size:14px}.track{height:8px;background:#e8eef5;border-radius:8px;margin:9px 0 2px;overflow:hidden}.bar{height:100%;width:0;background:#2e78ad;transition:width .2s}
+.qhead{display:flex;gap:10px;align-items:flex-start}.num{flex:none;width:30px;height:30px;border-radius:9px;background:var(--pale);color:var(--blue);font-weight:700;display:grid;place-items:center}.question h2{font-size:18px;line-height:1.35;margin:2px 0 13px}.answers{display:grid;gap:8px}.answer{display:flex;align-items:flex-start;gap:10px;border:1px solid var(--line);border-radius:10px;padding:11px 12px;cursor:pointer;background:#fff}.answer:has(input:checked){border-color:#4c83b6;background:#f1f7fd}.answer input{margin-top:4px;accent-color:#245b96}.answer.correct{border-color:#71b594;background:#eff9f3}.answer.wrong{border-color:#d58b8b;background:#fff3f3}.explain{display:none;margin-top:12px;padding:11px 13px;border-radius:9px;background:#f2f6fa;color:#33465d;font-size:14px}.explain.show{display:block}.actions{display:flex;flex-wrap:wrap;gap:10px;margin:18px 0}.btn{border:0;border-radius:10px;padding:12px 18px;font:600 15px system-ui;cursor:pointer}.primary{background:#245b96;color:#fff}.secondary{background:#e8eef5;color:#24364b}.btn:disabled{opacity:.5;cursor:not-allowed}.result{display:none}.result.show{display:block}.score{font-size:30px;font-weight:800;color:#173b68}.note{font-size:13px;color:var(--muted)}.formula{font-family:Georgia,serif;font-size:1.05em;white-space:normal}.footer{color:var(--muted);font-size:13px;text-align:center;margin-top:24px}
+@media(max-width:520px){main{padding:12px 10px 30px}.hero{padding:19px}.panel,.question,.result{padding:14px}.btn{width:100%}}
+</style>
+</head>
+<body>
+<main>
+<header class="hero">
+<div class="tag">Органическая химия · школьный уровень + ЕГЭ</div>
+<h1>Арены</h1>
+<p>15 вопросов: строение, номенклатура, свойства бензола и его гомологов, ориентирующее действие заместителей.</p>
+<p><strong>Как работать:</strong> выберите один ответ в каждом задании, затем нажмите «Проверить ответы». После проверки появятся объяснения.</p>
+</header>
+<section class="panel">
+<div class="progressrow"><span id="progressText">Отвечено: 0 из 15</span><span>Один правильный ответ</span></div>
+<div class="track"><div class="bar" id="progressBar"></div></div>
+</section>
+<div id="quiz"></div>
+<div class="actions">
+<button class="btn primary" id="checkBtn" type="button">Проверить ответы</button>
+<button class="btn secondary" id="resetBtn" type="button">Начать заново</button>
+</div>
+<section class="result" id="result" aria-live="polite"></section>
+<p class="footer">Результат рассчитывается в этом браузере. Ответы никуда автоматически не отправляются.</p>
+</main>
+<script>
+const questions = [
+{q:"Какие вещества относят к аренам?",a:["Насыщенные ациклические углеводороды","Ароматические углеводороды, содержащие одно или несколько бензольных колец","Все вещества с двойной связью C=C","Только углеводороды с тройной связью"],c:1,e:"Арены — ароматические углеводороды, в молекулах которых есть одно или несколько бензольных колец."},
+{q:"Какова молекулярная формула бензола?",a:["C₆H₁₂","C₆H₆","C₆H₁₄","C₆H₁₀"],c:1,e:"Бензол имеет формулу C₆H₆. Шесть атомов углерода образуют плоское кольцо, каждый атом углерода связан с одним атомом водорода."},
+{q:"Какова общая формула гомологического ряда моноциклических аренов с одним бензольным кольцом?",a:["CₙH₂ₙ₊₂","CₙH₂ₙ","CₙH₂ₙ₋₆","CₙH₂ₙ₋₂"],c:2,e:"Для моноциклических аренов с одним бензольным кольцом общая формула CₙH₂ₙ₋₆ (n ≥ 6): например, бензол C₆H₆, толуол C₇H₈."},
+{q:"Какое утверждение о связях C–C в бензоле верно?",a:["Три связи короткие, три длинные","Все шесть связей C–C равноценны по длине","В кольце есть только одинарные связи","В кольце есть три изолированные двойные связи, не взаимодействующие друг с другом"],c:1,e:"π-Электроны делокализованы по всему кольцу. Поэтому все связи C–C в бензоле равноценны и имеют промежуточную длину между обычной одинарной и двойной связью."},
+{q:"Как называется соединение C₆H₅–CH₃?",a:["Этилбензол","Стирол","Толуол (метилбензол)","Ксилол"],c:2,e:"Бензольное кольцо с одной метильной группой –CH₃ — толуол, систематическое название метилбензол."},
+{q:"Какова молекулярная формула этилбензола C₆H₅–CH₂–CH₃?",a:["C₈H₁₀","C₈H₈","C₇H₈","C₉H₁₂"],c:0,e:"В молекуле 8 атомов углерода и 10 атомов водорода: C₈H₁₀. Этилбензол — гомолог бензола."},
+{q:"Какие реагенты используют для нитрования бензола?",a:["Разбавленная HCl","Концентрированные HNO₃ и H₂SO₄","Раствор NaOH","Br₂ и вода без катализатора"],c:1,e:"Нитрующая смесь — концентрированные азотная и серная кислоты. В результате электрофильного замещения образуется нитробензол."},
+{q:"Какое условие обычно необходимо для бромирования бензола?",a:["Br₂ в присутствии FeBr₃ (или другого подходящего катализатора Льюиса)","Бромная вода при комнатной температуре","Только ультрафиолетовое излучение","Водный раствор NaBr"],c:0,e:"Бензол вступает в реакцию электрофильного замещения с Br₂ в присутствии катализатора, например FeBr₃. Образуются бромбензол и HBr."},
+{q:"Какой основной органический продукт образуется при нитровании бензола?",a:["Циклогексан","Фенол","Нитробензол","Бензойная кислота"],c:2,e:"При замещении одного атома водорода на группу –NO₂ образуется нитробензол C₆H₅NO₂."},
+{q:"Что образуется при гидрировании бензола водородом на катализаторе Ni при повышенных температуре и давлении?",a:["Гексан","Циклогексан","Толуол","Гексен"],c:1,e:"При присоединении трёх молекул H₂ к бензольному кольцу образуется циклогексан: C₆H₆ + 3H₂ → C₆H₁₂."},
+{q:"Во что обычно превращается толуол при сильном окислении боковой метильной группы горячим раствором KMnO₄ с последующей обработкой?",a:["Бензойная кислота","Циклогексан","Фенол","Бензальдегид как конечный продукт в жёстких условиях"],c:0,e:"Боковая цепь толуола окисляется до карбоксильной группы: C₆H₅–CH₃ → C₆H₅–COOH. Продукт — бензойная кислота."},
+{q:"Куда преимущественно направляет следующий электрофильный заместитель уже имеющаяся группа –CH₃ в толуоле?",a:["В мета-положение","В орто- и пара-положения","Только в пара-положение","Положение не зависит от заместителя"],c:1,e:"Метильная группа активирует бензольное кольцо и ориентирует электрофильное замещение преимущественно в орто- и пара-положения."},
+{q:"Куда преимущественно направляет следующий электрофильный заместитель группа –NO₂ в нитробензоле?",a:["В орто- и пара-положения","Только в орто-положение","В мета-положение","Во все положения одинаково"],c:2,e:"Нитрогруппа –NO₂ дезактивирует кольцо и является заместителем второго рода: ориентирует электрофильное замещение преимущественно в мета-положение."},
+{q:"Почему бензол обычно не обесцвечивает бромную воду и не вступает в обычные реакции присоединения, характерные для алкенов?",a:["В бензоле нет π-электронов","Делокализация π-электронов придаёт кольцу дополнительную устойчивость; для бензола характерно замещение","Бензол является насыщенным углеводородом","В молекуле бензола нет связей между атомами углерода"],c:1,e:"Ароматическая система стабилизирована делокализацией π-электронов. Поэтому для бензола типичны реакции электрофильного замещения, сохраняющие ароматическое кольцо."},
+{q:"Какое уравнение полного сгорания бензола записано правильно?",a:["C₆H₆ + 6O₂ → 6CO₂ + 3H₂O","2C₆H₆ + 15O₂ → 12CO₂ + 6H₂O","C₆H₆ + 3O₂ → 6C + 3H₂O","2C₆H₆ + 9O₂ → 12CO + 6H₂O"],c:1,e:"Балансируем атомы: 2C₆H₆ дают 12 атомов C и 12 атомов H; справа 12CO₂ и 6H₂O. Всего справа 30 атомов O, значит слева 15O₂."}
+];
+const letters=["А","Б","В","Г"];
+const quiz=document.getElementById("quiz");
+const progressText=document.getElementById("progressText");
+const progressBar=document.getElementById("progressBar");
+function render(){
+ quiz.innerHTML="";
+ questions.forEach((item,i)=>{
+  const card=document.createElement("section");card.className="question";card.id="q"+i;
+  const head=document.createElement("div");head.className="qhead";
+  const n=document.createElement("div");n.className="num";n.textContent=i+1;
+  const title=document.createElement("h2");title.textContent=item.q;head.append(n,title);card.append(head);
+  const answers=document.createElement("div");answers.className="answers";
+  item.a.forEach((answer,j)=>{
+   const label=document.createElement("label");label.className="answer";
+   const input=document.createElement("input");input.type="radio";input.name="q"+i;input.value=j;
+   input.addEventListener("change",updateProgress);
+   const span=document.createElement("span");span.textContent=letters[j]+") "+answer;
+   label.append(input,span);answers.append(label);
+  });
+  const explanation=document.createElement("div");explanation.className="explain";explanation.id="e"+i;
+  card.append(answers,explanation);quiz.append(card);
+ });
+ updateProgress();
+}
+function updateProgress(){
+ let count=0;questions.forEach((_,i)=>{if(document.querySelector('input[name="q'+i+'"]:checked'))count++});
+ progressText.textContent="Отвечено: "+count+" из "+questions.length;
+ progressBar.style.width=(count/questions.length*100)+"%";
+}
+document.getElementById("checkBtn").addEventListener("click",()=>{
+ let answered=0,score=0;
+ questions.forEach((item,i)=>{
+  const selected=document.querySelector('input[name="q'+i+'"]:checked');
+  const card=document.getElementById("q"+i);
+  const labels=card.querySelectorAll(".answer");
+  labels.forEach((label,j)=>{label.classList.remove("correct","wrong");if(j===item.c)label.classList.add("correct")});
+  const exp=document.getElementById("e"+i);
+  if(selected){answered++;if(Number(selected.value)===item.c)score++;else labels[Number(selected.value)].classList.add("wrong");}
+  exp.textContent=(selected&&Number(selected.value)===item.c?"Верно. ":"Правильный ответ: "+letters[item.c]+". ")+item.e;
+  exp.classList.add("show");
+ });
+ const result=document.getElementById("result");result.classList.add("show");
+ const percent=Math.round(score/questions.length*100);
+ let level=percent>=90?"Отлично: материал усвоен уверенно.":percent>=75?"Хороший результат. Повторите задания с ошибками.":percent>=55?"Есть основа, но отдельные блоки нужно повторить.":"Рекомендуется повторить теорию и пройти тренажёр ещё раз.";
+ result.innerHTML='<div class="score">'+score+' из '+questions.length+' ('+percent+'%)</div><p><strong>Отвечено:</strong> '+answered+' из '+questions.length+'.</p><p>'+level+'</p><p class="note">Зелёным отмечены правильные варианты; ваши неверные ответы выделены отдельно. Прокрутите задания, чтобы прочитать пояснения.</p>';
+ result.scrollIntoView({behavior:"smooth",block:"start"});
+});
+document.getElementById("resetBtn").addEventListener("click",()=>{render();const result=document.getElementById("result");result.className="result";result.innerHTML="";window.scrollTo({top:0,behavior:"smooth"})});
+render();
+</script>
+</body>
+</html>
