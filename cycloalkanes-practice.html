@@ -1,0 +1,72 @@
+<!doctype html>
+<html lang="ru"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Циклоалканы — интерактивный тренажёр</title>
+<style>
+:root{--navy:#173b5b;--blue:#e8f0f5;--cream:#fffdf7;--ink:#172536;--green:#e5f3e8;--red:#fae8e5}
+*{box-sizing:border-box}body{margin:0;background:#edf2f5;color:var(--ink);font:16px/1.5 system-ui,-apple-system,Segoe UI,Arial,sans-serif}
+header{background:linear-gradient(120deg,#173b5b,#386887);color:white;padding:25px 18px}
+.wrap{max-width:900px;margin:auto;padding:0 14px}h1{font-size:clamp(25px,5vw,38px);margin:0 0 6px}header p{margin:0;opacity:.94}
+main{padding:18px 0 36px}.panel,.question{background:var(--cream);border:1px solid #d5dee4;border-radius:16px;padding:18px;margin:0 0 14px;box-shadow:0 3px 12px #173b5b0b}
+.meta{display:flex;gap:12px;flex-wrap:wrap;align-items:center;justify-content:space-between;color:#43576a;font-size:14px}
+progress{width:100%;height:10px;margin:12px 0 4px;accent-color:#2d6c91}
+h2{font-size:20px;margin:10px 0} .qnum{color:#2c6688;font-weight:700;font-size:13px;text-transform:uppercase;letter-spacing:.06em}
+.options{display:grid;gap:9px;margin:14px 0}.opt{display:flex;gap:10px;align-items:flex-start;padding:11px 12px;border:1px solid #d7e0e6;border-radius:11px;background:white;cursor:pointer}.opt:has(input:checked){border-color:#39789c;background:#eef6fa}
+input[type=radio]{margin-top:5px;accent-color:#245b7e}.answer{width:100%;padding:12px;border:1px solid #bdcbd5;border-radius:10px;font:inherit;background:white}
+button{border:0;border-radius:11px;padding:11px 17px;font:600 15px inherit;cursor:pointer;background:var(--navy);color:white}button.secondary{background:#e5edf2;color:#173b5b}button:disabled{opacity:.45;cursor:not-allowed}
+.controls{display:flex;gap:10px;flex-wrap:wrap;justify-content:space-between;margin-top:16px}
+.feedback{padding:12px 14px;border-radius:10px;margin-top:12px}.correct{background:var(--green)}.wrong{background:var(--red)}
+.small{font-size:13px;color:#526477}.formula{font-family:Georgia,serif;font-size:1.08em;white-space:nowrap}.sketch{display:flex;gap:15px;align-items:center;flex-wrap:wrap;margin:8px 0;padding:10px;background:#f4f7f8;border-radius:12px}
+svg{max-width:100%;height:auto}.hidden{display:none}.result{font-size:19px;font-weight:700;color:var(--navy)}
+footer{text-align:center;color:#607284;font-size:12px;padding:18px}
+</style></head>
+<body><header><div class="wrap"><h1>Циклоалканы</h1><p>Интерактивный тренажёр: строение, химические свойства и получение</p></div></header>
+<main class="wrap">
+<section class="panel"><div class="meta"><span>10 класс · базовый уровень → задания повышенной сложности</span><strong id="counter">Задание 1 из 20</strong></div><progress id="progress" max="20" value="0"></progress><p class="small">Выберите один ответ или впишите формулу/коэффициенты. После проверки появится объяснение. Рекомендуем сначала пройти самостоятельно.</p></section>
+<div id="quiz"></div>
+<section class="panel hidden" id="finish"><div class="result" id="score"></div><p id="summary"></p><button id="again">Пройти ещё раз</button></section>
+</main><footer>Учебный материал. Реакции малых циклов рассматриваются с учётом условий проведения.</footer>
+<script>
+const questions = [
+{t:"Какова общая формула моноциклических предельных углеводородов — циклоалканов?",o:["CₙH₂ₙ₊₂","CₙH₂ₙ","CₙH₂ₙ₋₂","CₙHₙ"],a:1,e:"У одного цикла на два атома водорода меньше, чем у соответствующего алкана: CₙH₂ₙ (n ≥ 3). Формула относится к моноциклическим насыщенным соединениям."},
+{t:"Определите молекулярную формулу циклопентана.",o:["C₅H₁₂","C₅H₈","C₅H₁₀","C₆H₁₂"],a:2,e:"Подставляем n = 5 в CₙH₂ₙ: C₅H₁₀."},
+{t:"Сколько атомов углерода содержит циклоhexан, если его формула C₆H₁₂?",o:["4","5","6","12"],a:2,e:"Индекс при C показывает число атомов углерода: их шесть."},
+{t:"Какая гибридизация характерна для атомов углерода в циклоалканах?",o:["sp","sp²","sp³","Гибридизации нет"],a:2,e:"В циклоалканах атомы углерода образуют четыре σ-связи и обычно имеют sp³-гибридизацию."},
+{t:"Какие связи присутствуют в молекуле циклоалкана?",o:["Только σ-связи C–C и C–H","Одна π-связь и σ-связи","Только π-связи","Тройные связи"],a:0,e:"Циклоалканы — насыщенные соединения: в их обычных структурных формулах только одинарные σ-связи."},
+{t:"Как правильно читать скелетную формулу циклоалкана?",o:["Каждая вершина и конец линии — атом C; H при C обычно не пишут","Каждая линия — атом C","Вершины обозначают атомы H","Число сторон не связано с числом атомов C"],a:0,e:"В скелетной формуле вершины и концы линий соответствуют атомам углерода; водороды подразумеваются так, чтобы валентность C была равна четырём."},
+{t:"Выберите формулу циклоhexана.",o:["C₆H₁₄","C₆H₁₂","C₆H₁₀","C₅H₁₀"],a:1,e:"Циклогексан содержит шесть атомов C и соответствует формуле C₆H₁₂."},
+{t:"Циклоалканы и алкены могут иметь одинаковую молекулярную формулу. Как называется такой вид изомерии?",o:["Оптическая","Межклассовая","Геометрическая","Только положения кратной связи"],a:1,e:"Например, циклопропан C₃H₆ и пропен C₃H₆ — межклассовые изомеры."},
+{t:"Какое утверждение о химической активности циклоалканов наиболее точное?",o:["Все циклоалканы одинаково активно присоединяют реагенты","Малые циклы напряжены и способны вступать в реакции раскрытия цикла; C₅ и выше чаще ведут себя подобно алканам","Все циклоалканы содержат двойную связь","Циклоалканы всегда инертны"],a:1,e:"Напряжение в малых циклах (особенно C₃ и C₄) способствует реакциям раскрытия цикла. Для циклопентана и циклогексана типичны реакции замещения."},
+{t:"Какой продукт образуется при взаимодействии циклопропана с бромом в условиях раскрытия цикла?",o:["Бромциклопропан","1,3-дибромпропан","1,2-дибромэтан","Бромбензол"],a:1,e:"Циклопропан присоединяет Br₂ с раскрытием цикла: C₃H₆ + Br₂ → BrCH₂–CH₂–CH₂Br. Условия и среда важны."},
+{t:"Какой продукт образуется при гидрировании циклопропана?",o:["Пропан","Пропен","Пропанол","Пропин"],a:0,e:"При присоединении H₂ с раскрытием трёхчленного цикла образуется пропан: C₃H₆ + H₂ → C₃H₈ (катализатор, нагревание)."},
+{t:"Какой тип реакции характерен для хлорирования циклогексана на свету?",o:["Электрофильное присоединение","Радикальное замещение","Полимеризация","Гидратация"],a:1,e:"Для циклогексана, как и для алканов, характерно радикальное замещение: C₆H₁₂ + Cl₂ → C₆H₁₁Cl + HCl (hν)."},
+{t:"Выберите правильное уравнение хлорирования циклогексана.",o:["C₆H₁₂ + Cl₂ → C₆H₁₁Cl + HCl","C₆H₁₂ + Cl₂ → C₆H₁₂Cl₂","C₆H₁₂ + HCl → C₆H₁₃Cl","C₆H₁₂ → C₆H₆ + 3H₂"],a:0,e:"Один атом H замещается на Cl, поэтому образуются хлорциклогексан и HCl."},
+{t:"Какой продукт образуется при дегидрировании циклогексана?",o:["Циклогексанол","Бензол и водород","Гексан","Циклогексен и вода"],a:1,e:"При каталитическом дегидрировании: C₆H₁₂ → C₆H₆ + 3H₂ (нагревание, катализатор, например Pt)."},
+{t:"Какой способ используют для получения циклоалканов из α,ω-дигалогеналканов?",o:["Внутримолекулярная реакция Вюрца с Na","Гидратация","Нитрование","Этерификация"],a:0,e:"При действии натрия концы дигалогеналкана соединяются, образуя цикл; побочный продукт — NaX."},
+{t:"Какой циклоалкан можно получить из 1,4-дибромбутана реакцией Вюрца?",o:["Циклопропан","Циклобутан","Циклопентан","Циклогексан"],a:1,e:"В цепи четыре атома углерода, поэтому при внутримолекулярном замыкании образуется циклобутан: Br–(CH₂)₄–Br + 2Na → c-C₄H₈ + 2NaBr."},
+{t:"Какое уравнение соответствует получению циклогексана гидрированием циклогексена?",o:["C₆H₁₀ + H₂ → C₆H₁₂","C₆H₁₂ + H₂ → C₆H₁₄","C₆H₆ + 3H₂ → C₆H₁₂","C₆H₁₂ → C₆H₆ + 3H₂"],a:0,e:"В циклогексене одна двойная связь; присоединение одной молекулы H₂ даёт циклогексан."},
+{t:"Расставьте коэффициенты в уравнении полного сгорания циклопентана: C₅H₁₀ + O₂ → CO₂ + H₂O. Какой набор коэффициентов верен?",o:["1 : 7 : 5 : 5","2 : 15 : 10 : 10","2 : 5 : 10 : 5","1 : 5 : 5 : 10"],a:1,e:"Сбалансированное уравнение: 2C₅H₁₀ + 15O₂ → 10CO₂ + 10H₂O. Проверка: C 10=10, H 20=20, O 30=30."},
+{t:"Дано превращение: циклогексан → хлорциклогексан. Какое условие необходимо для основной реакции замещения?",o:["Свет (hν)","Водный раствор щёлочи без нагревания","Катализатор гидрирования","Отсутствие инициирования и нагревания"],a:0,e:"Хлорирование циклогексана протекает по радикальному механизму при освещении: C₆H₁₂ + Cl₂ → C₆H₁₁Cl + HCl."},
+{t:"Задача повышенного уровня. При внутримолекулярной реакции Вюрца 1,5-дибромпентана с натрием образуется циклоалкан. Запишите формулу продукта.",o:["C₃H₆","C₄H₈","C₅H₁₀","C₆H₁₂"],a:2,e:"В исходной цепи пять атомов углерода; при замыкании цепи без изменения числа атомов C получается циклопентан C₅H₁₀: Br–(CH₂)₅–Br + 2Na → c-C₅H₁₀ + 2NaBr."}
+];
+let index=0,answers=Array(questions.length).fill(null),checked=Array(questions.length).fill(false);
+const quiz=document.getElementById('quiz'),counter=document.getElementById('counter'),progress=document.getElementById('progress');
+function render(){
+ const q=questions[index];counter.textContent='Задание '+(index+1)+' из '+questions.length;progress.value=index;
+ let opts=q.o.map((v,i)=>'<label class="opt"><input type="radio" name="answer" value="'+i+'" '+(answers[index]===i?'checked':'')+' '+(checked[index]?'disabled':'')+'><span>'+v+'</span></label>').join('');
+ let fb=checked[index]?'<div class="feedback '+(answers[index]===q.a?'correct':'wrong')+'"><strong>'+(answers[index]===q.a?'Верно!':'Пока неверно.')+'</strong> '+q.e+'</div>':'';
+ quiz.innerHTML='<section class="question"><div class="qnum">Уровень '+(index<6?'1 · основы':index<13?'2 · свойства':index<18?'3 · реакции и получение':'4 · ЕГЭ')+'</div><h2>'+q.t+'</h2><div class="options">'+opts+'</div>'+fb+'<div class="controls"><button class="secondary" id="prev" '+(index===0?'disabled':'')+'>Назад</button><div><button id="check" '+(checked[index]?'disabled':'')+'>Проверить</button> <button id="next">'+(index===questions.length-1?'Завершить':'Далее')+'</button></div></div></section>';
+ document.querySelectorAll('input[name=answer]').forEach(el=>el.addEventListener('change',()=>answers[index]=Number(el.value)));
+ document.getElementById('prev').onclick=()=>{index--;render()};
+ document.getElementById('check').onclick=()=>{const sel=document.querySelector('input[name=answer]:checked');if(!sel){alert('Сначала выберите ответ.');return}answers[index]=Number(sel.value);checked[index]=true;render()};
+ document.getElementById('next').onclick=()=>{if(index===questions.length-1){finish();return}if(!checked[index]&&!confirm('Перейти дальше без проверки ответа?'))return;index++;render()};
+}
+function finish(){
+ const total=answers.filter((v,i)=>v===questions[i].a).length;
+ quiz.classList.add('hidden');document.getElementById('finish').classList.remove('hidden');
+ document.getElementById('score').textContent='Результат: '+total+' из '+questions.length;
+ document.getElementById('summary').textContent=total>=18?'Отлично: материал усвоен на высоком уровне.':total>=15?'Хорошая работа. Повторите объяснения к заданиям, где были ошибки.':total>=10?'Базовые представления сформированы, но требуется повторение реакций и способов получения.':'Вернитесь к карте класса и повторите формулы, строение и типы реакций.';
+ progress.value=20;counter.textContent='Тренажёр завершён';
+}
+document.getElementById('again').onclick=()=>{index=0;answers.fill(null);checked.fill(false);quiz.classList.remove('hidden');document.getElementById('finish').classList.add('hidden');render()};
+render();
+</script></body></html>
