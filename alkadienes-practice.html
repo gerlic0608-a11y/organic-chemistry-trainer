@@ -1,0 +1,72 @@
+<!doctype html>
+<html lang="ru">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Алкадиены — интерактивный тренажёр</title>
+<style>
+:root{--navy:#173b5b;--blue:#2d6c91;--paper:#fffdf8;--ink:#172536;--muted:#5b6b78;--line:#d7e0e6;--good:#e8f5eb;--bad:#fff0ed}
+*{box-sizing:border-box}body{margin:0;background:#edf2f5;color:var(--ink);font:16px/1.55 system-ui,-apple-system,"Segoe UI",Arial,sans-serif}
+header{background:linear-gradient(120deg,#173b5b,#386887);color:#fff;padding:26px 16px}.wrap{max-width:900px;margin:auto;padding:0 14px}
+h1{font-size:clamp(28px,5vw,40px);margin:0 0 5px}header p{margin:0;opacity:.95}main{padding:18px 0 36px}
+.panel,.question{background:var(--paper);border:1px solid var(--line);border-radius:16px;padding:18px;margin-bottom:14px;box-shadow:0 3px 12px #173b5b0b}
+.meta{display:flex;justify-content:space-between;gap:10px;flex-wrap:wrap;color:#43576a;font-size:14px}progress{width:100%;height:11px;margin:12px 0 4px;accent-color:var(--blue)}
+.qnum{color:var(--blue);font-weight:750;font-size:13px;letter-spacing:.05em;text-transform:uppercase}h2{font-size:20px;line-height:1.4;margin:10px 0 14px}
+.options{display:grid;gap:9px}.opt{display:flex;gap:10px;align-items:flex-start;padding:11px 12px;border:1px solid var(--line);border-radius:11px;background:#fff;cursor:pointer}.opt:has(input:checked){border-color:var(--blue);background:#eef6fa}
+input{margin-top:5px;accent-color:var(--blue)}.controls{display:flex;justify-content:space-between;gap:10px;flex-wrap:wrap;margin-top:16px}
+button{border:0;border-radius:10px;padding:11px 16px;font:650 15px system-ui;cursor:pointer;background:var(--navy);color:#fff}button.secondary{background:#e5edf2;color:var(--navy)}button:disabled{opacity:.45;cursor:not-allowed}
+.feedback{padding:12px 14px;border-radius:10px;margin-top:13px}.correct{background:var(--good)}.wrong{background:var(--bad)}.small{font-size:13px;color:var(--muted)}.hidden{display:none}.result{font-size:23px;font-weight:750;color:var(--navy)}
+footer{text-align:center;color:#607284;font-size:12px;padding:18px}@media(max-width:520px){.panel,.question{padding:14px}h2{font-size:18px}button{padding:10px 13px}}
+</style></head>
+<body>
+<header><div class="wrap"><h1>Алкадиены</h1><p>Интерактивный тренажёр · строение, химические свойства и получение</p></div></header>
+<main class="wrap">
+<section class="panel"><div class="meta"><span>10 класс · от базовых понятий к заданиям в формате ЕГЭ</span><strong id="counter">Задание 1 из 20</strong></div><progress id="progress" max="20" value="0"></progress><p class="small">В каждом задании один правильный ответ. Нажмите «Проверить», чтобы увидеть результат и пояснение. Можно возвращаться к предыдущим вопросам.</p></section>
+<div id="quiz"></div>
+<section class="panel hidden" id="finish"><div class="result" id="score"></div><p id="summary"></p><p class="small" id="details"></p><button id="again">Пройти ещё раз</button></section>
+</main><footer>Учебный материал · Диеновые углеводороды</footer>
+<script>
+const questions=[
+{l:"1 · Строение",q:"Какова общая формула ациклических алкадиенов с двумя двойными связями?",o:["CₙH₂ₙ₊₂","CₙH₂ₙ","CₙH₂ₙ₋₂","CₙH₂ₙ₋₆"],a:2,e:"У ациклических углеводородов с двумя двойными связями общая формула CₙH₂ₙ₋₂. Минимальное число атомов углерода — 3."},
+{l:"1 · Строение",q:"Какова молекулярная формула бутадиена-1,3?",o:["C₄H₆","C₄H₈","C₄H₄","C₅H₈"],a:0,e:"Бутадиен-1,3 имеет строение CH₂=CH–CH=CH₂ и молекулярную формулу C₄H₆."},
+{l:"1 · Строение",q:"Какой фрагмент соответствует сопряжённой системе двойных связей?",o:["C=C–C=C","C=C=C","C=C–C–C=C","C–C–C–C"],a:0,e:"В сопряжённой системе две двойные связи разделены одной одинарной связью: C=C–C=C. π-электроны такой системы делокализованы."},
+{l:"1 · Строение",q:"Как называется диен CH₂=C=CH₂?",o:["Бутадиен-1,3","Пропадиен (аллен)","Пентадиен-1,3","Бутадиен-1,2"],a:1,e:"CH₂=C=CH₂ — пропадиен, или аллен. Двойные связи кумулированы: имеют общий центральный атом углерода."},
+{l:"1 · Строение",q:"Какая гибридизация у центрального атома углерода в аллене CH₂=C=CH₂?",o:["sp³","sp²","sp","dsp²"],a:2,e:"Центральный атом углерода аллена образует две двойные связи и имеет sp-гибридизацию. Концевые атомы углерода имеют sp²-гибридизацию."},
+{l:"1 · Строение",q:"Какой из перечисленных диенов является изолированным?",o:["CH₂=CH–CH=CH₂","CH₂=C=CH₂","CH₂=CH–CH₂–CH=CH₂","CH₃–CH₂–CH₃"],a:2,e:"В изолированном диене двойные связи разделены двумя или более одинарными связями. В CH₂=CH–CH₂–CH=CH₂ двойные связи разделены группой –CH₂–."},
+{l:"1 · Строение",q:"Выберите правильное название соединения CH₂=CH–CH=CH–CH₃.",o:["Пентадиен-1,3","Пентадиен-1,4","Пентадиен-2,4","Пентен-1"],a:0,e:"Главная цепь содержит пять атомов углерода; нумерация даёт двойные связи с минимальными локантами 1 и 3. Название — пентадиен-1,3."},
+{l:"2 · Химические свойства",q:"Какой тип присоединения характерен для сопряжённых диенов, например бутадиена-1,3?",o:["Только 1,2-присоединение","Только 1,4-присоединение","Возможны 1,2- и 1,4-присоединение","Присоединение невозможно"],a:2,e:"Для сопряжённых диенов характерны два направления электрофильного присоединения — 1,2 и 1,4. Соотношение продуктов зависит от реагента и условий."},
+{l:"2 · Химические свойства",q:"Какой продукт 1,2-присоединения HBr к бутадиену-1,3 образуется по месту присоединения атомов?",o:["CH₃–CHBr–CH=CH₂","CH₃–CH=CH–CH₂Br","CH₃–CH₂–CH₂–CH₂Br","CH₂Br–CH₂–CH₂–CH₂Br"],a:0,e:"При 1,2-присоединении H и Br присоединяются к первому и второму атомам углерода: CH₃–CHBr–CH=CH₂. Двойная связь остаётся между третьим и четвёртым атомами."},
+{l:"2 · Химические свойства",q:"Какой продукт соответствует 1,4-присоединению HBr к бутадиену-1,3?",o:["CH₃–CHBr–CH=CH₂","CH₃–CH=CH–CH₂Br","CH₂Br–CH₂–CH₂–CH₂Br","CH₃–CH₂–CH₂–CH₃"],a:1,e:"При 1,4-присоединении атомы H и Br присоединяются к крайним атомам сопряжённой системы, а двойная связь смещается в положение 2: CH₃–CH=CH–CH₂Br."},
+{l:"2 · Химические свойства",q:"Какой продукт образуется при полном гидрировании бутадиена-1,3 избытком водорода?",o:["Бутен-1","Бутен-2","Бутан","Бутин-1"],a:2,e:"Полное гидрирование обеих двойных связей: CH₂=CH–CH=CH₂ + 2H₂ → CH₃–CH₂–CH₂–CH₃ (катализатор Ni, Pt или Pd)."},
+{l:"2 · Химические свойства",q:"Сколько молей Br₂ максимально может присоединить 1 моль бутадиена-1,3 при полном присоединении по обеим двойным связям?",o:["1 моль","2 моль","3 моль","4 моль"],a:1,e:"В молекуле бутадиена две двойные связи; при полном присоединении каждая связывает по одной молекуле Br₂. Итого 2 моль Br₂ на 1 моль диена."},
+{l:"2 · Химические свойства",q:"Какой полимер получают полимеризацией бутадиена-1,3?",o:["Полиэтилен","Полипропилен","Полибутадиен (бутадиеновый каучук)","Поливинилхлорид"],a:2,e:"Полимеризация бутадиена-1,3 преимущественно по типу 1,4-присоединения приводит к полибутадиену — синтетическому каучуку."},
+{l:"2 · Химические свойства",q:"Какой реагент обесцвечивается при взаимодействии с алкадиенами по двойным связям?",o:["Раствор NaCl","Бромная вода","Раствор NaOH","Известковая вода"],a:1,e:"Бромная вода обесцвечивается при присоединении Br₂ к двойным связям. Это качественная реакция на непредельность, но она характерна также для алкенов и алкинов."},
+{l:"2 · Химические свойства",q:"Какой продукт образуется при полном сгорании бутадиена-1,3?",o:["CO и H₂","CO₂ и H₂O","Только CO₂","Углерод и H₂"],a:1,e:"При полном сгорании углеводородов образуются углекислый газ и вода: 2C₄H₆ + 11O₂ → 8CO₂ + 6H₂O."},
+{l:"3 · Получение",q:"Какой алкан используют для получения бутадиена-1,3 дегидрированием?",o:["Метан","Этан","Бутан","Пентан"],a:2,e:"Бутадиен можно получить каталитическим дегидрированием бутана: C₄H₁₀ → C₄H₆ + 2H₂ (при нагревании, катализатор)."},
+{l:"3 · Получение",q:"Как называется промышленный способ получения бутадиена из этанола?",o:["Процесс Фриделя—Крафтса","Метод Лебедева","Реакция Вюрца","Процесс Габера"],a:1,e:"По методу Лебедева этанол превращается в бутадиен в присутствии смешанного оксидного катализатора при нагревании: 2C₂H₅OH → CH₂=CH–CH=CH₂ + 2H₂O + H₂."},
+{l:"3 · Получение",q:"Какое уравнение соответствует дегидрированию бутена-1 до бутадиена-1,3?",o:["CH₂=CH–CH₂–CH₃ → CH₂=CH–CH=CH₂ + H₂","CH₂=CH–CH₂–CH₃ + H₂ → CH₃–CH₂–CH₂–CH₃","CH₂=CH–CH₂–CH₃ → CH₃–CH₂–CH₃","CH₂=CH–CH₂–CH₃ + Br₂ → продукт присоединения"],a:0,e:"При дегидрировании бутена отщепляется H₂, и образуется дополнительная двойная связь: CH₂=CH–CH₂–CH₃ → CH₂=CH–CH=CH₂ + H₂."},
+{l:"4 · Задание повышенного уровня",q:"При присоединении 1 моль Br₂ к 1 моль бутадиена-1,3 образуются продукты 1,2- и 1,4-присоединения. Какое утверждение верно?",o:["В обоих продуктах сохраняются две двойные связи","В каждом продукте остаётся одна двойная связь","В обоих продуктах двойные связи полностью исчезают","Оба продукта имеют формулу C₄H₆"],a:1,e:"Присоединяется одна молекула Br₂, поэтому одна из двух π-связей расходуется. В каждом из продуктов остаётся одна двойная связь; молекулярная формула продукта — C₄H₆Br₂."},
+{l:"4 · Задание в формате ЕГЭ",q:"Какой объём водорода (н. у.) необходим для полного гидрирования 5,6 л бутадиена-1,3?",o:["2,8 л","5,6 л","11,2 л","22,4 л"],a:2,e:"Уравнение: C₄H₆ + 2H₂ → C₄H₁₀. На 1 объём бутадиена требуется 2 объёма H₂. Поэтому V(H₂) = 5,6 × 2 = 11,2 л."}
+];
+let index=0,answers=Array(questions.length).fill(null),checked=Array(questions.length).fill(false);
+const quiz=document.getElementById("quiz"),counter=document.getElementById("counter"),progress=document.getElementById("progress");
+function render(){
+ const q=questions[index];counter.textContent="Задание "+(index+1)+" из "+questions.length;progress.value=index;
+ const opts=q.o.map((v,i)=>'<label class="opt"><input type="radio" name="answer" value="'+i+'" '+(answers[index]===i?"checked":"")+' '+(checked[index]?"disabled":"")+'><span>'+v+'</span></label>').join("");
+ const fb=checked[index]?'<div class="feedback '+(answers[index]===q.a?"correct":"wrong")+'"><strong>'+(answers[index]===q.a?"Верно!":"Ответ неверный.")+'</strong> '+q.e+'</div>':"";
+ quiz.innerHTML='<section class="question"><div class="qnum">'+q.l+'</div><h2>'+(index+1)+". "+q.q+'</h2><div class="options">'+opts+'</div>'+fb+'<div class="controls"><button class="secondary" id="prev" '+(index===0?"disabled":"")+'>Назад</button><div><button id="check" '+(checked[index]?"disabled":"")+'>Проверить</button> <button id="next">'+(index===questions.length-1?"Завершить":"Далее")+'</button></div></div></section>';
+ document.querySelectorAll('input[name="answer"]').forEach(el=>el.addEventListener("change",()=>answers[index]=Number(el.value)));
+ document.getElementById("prev").onclick=()=>{index--;render()};
+ document.getElementById("check").onclick=()=>{const sel=document.querySelector('input[name="answer"]:checked');if(!sel){alert("Сначала выберите ответ.");return}answers[index]=Number(sel.value);checked[index]=true;render()};
+ document.getElementById("next").onclick=()=>{if(index===questions.length-1){finish();return}if(!checked[index]&&!confirm("Перейти дальше без проверки ответа?"))return;index++;render()};
+}
+function finish(){
+ const total=answers.filter((v,i)=>v===questions[i].a).length;
+ quiz.classList.add("hidden");document.getElementById("finish").classList.remove("hidden");
+ document.getElementById("score").textContent="Результат: "+total+" из "+questions.length;
+ document.getElementById("summary").textContent=total>=18?"Отлично! Материал усвоен уверенно.":total>=15?"Хороший результат. Повторите пояснения к заданиям, где были ошибки.":total>=10?"Есть основа, но стоит повторить классификацию диенов, присоединение и получение.":"Рекомендуется повторить строение алкадиенов и основные типы реакций.";
+ document.getElementById("details").textContent="Правильных ответов: "+total+". Для повторения нажмите «Пройти ещё раз».";
+ progress.value=questions.length;counter.textContent="Тренажёр завершён";
+}
+document.getElementById("again").onclick=()=>{index=0;answers.fill(null);checked.fill(false);quiz.classList.remove("hidden");document.getElementById("finish").classList.add("hidden");render()};
+render();
+</script></body></html>
