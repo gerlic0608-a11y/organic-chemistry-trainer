@@ -1,0 +1,238 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Осмос и плазмолиз</title>
+<meta name="claude:search" content="Интерактивный тренажёр по биологии: осмос, плазмолиз, деплазмолиз, тургор, типы растворов. Десять заданий в формате ОГЭ с мгновенной проверкой ответов и пояснениями. Простая страница с кнопками «Проверить» и «Далее».">
+<style>
+:root{--bg:#f6f7f5;--card:#fff;--text:#1f2328;--muted:#656d76;--line:#d5dbe1;--accent:#1f6feb;--accent-text:#fff;--ok:#1a7f37;--okbg:#e6f4ea;--bad:#cf222e;--badbg:#fdecea}
+@media (prefers-color-scheme:dark){:root{--bg:#14171a;--card:#1e2328;--text:#e6e8ea;--muted:#9aa4ad;--line:#343b42;--accent:#58a6ff;--accent-text:#0d1117;--ok:#56d364;--okbg:#12301c;--bad:#ff7b72;--badbg:#3a1c1c}}
+*{box-sizing:border-box}
+html,body{margin:0}
+body{background:var(--bg);color:var(--text);font:16px/1.5 system-ui,-apple-system,"Segoe UI",Roboto,Arial,sans-serif}
+main{max-width:720px;margin:0 auto;padding:20px 16px 40px}
+h1{font-size:1.4rem;margin:0 0 4px}
+.muted{color:var(--muted)}
+.progress{height:6px;background:var(--line);border-radius:3px;margin:14px 0 8px;overflow:hidden}
+#bar{height:100%;width:0;background:var(--accent);transition:width .25s}
+.card{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:18px;margin-top:10px}
+.qtext{font-size:1.05rem;margin-bottom:12px}
+.hint{font-size:.9rem;margin-bottom:8px}
+.opt{display:flex;gap:10px;align-items:flex-start;padding:10px 12px;border:1px solid var(--line);border-radius:10px;margin:8px 0;cursor:pointer}
+.opt input{margin-top:5px}
+.opt.ok{border-color:var(--ok);background:var(--okbg)}
+.opt.bad{border-color:var(--bad);background:var(--badbg)}
+.cols{display:grid;grid-template-columns:1fr 1fr;gap:16px;margin-bottom:12px}
+@media (max-width:520px){.cols{grid-template-columns:1fr}}
+.row{padding:4px 0}
+.lt{font-weight:600;margin-right:4px}
+.sel{display:flex;flex-wrap:wrap;gap:12px}
+.sel label{display:flex;gap:6px;align-items:center;font-weight:600}
+select,.txt{font:inherit;color:var(--text);background:var(--card);border:1px solid var(--line);border-radius:8px;padding:8px 10px}
+.txt{width:100%;max-width:260px}
+.actions{margin-top:14px;display:flex;gap:10px}
+button{font:inherit;border:0;border-radius:10px;padding:10px 20px;cursor:pointer}
+button.primary{background:var(--accent);color:var(--accent-text);font-weight:600}
+.fb{margin-top:14px;padding:12px 14px;border-radius:10px;border:1px solid var(--line)}
+.fb.good{background:var(--okbg);border-color:var(--ok)}
+.fb.wrong{background:var(--badbg);border-color:var(--bad)}
+.fb.warn{background:var(--card);color:var(--muted)}
+.exp{margin-top:6px}
+.result{text-align:center;padding:10px 0}
+.result .big{font-size:2rem;font-weight:700}
+</style>
+</head>
+<body>
+<main>
+  <header>
+    <h1 id="title"></h1>
+    <div id="subtitle" class="muted"></div>
+  </header>
+  <div class="progress"><div id="bar"></div></div>
+  <div id="meta" class="muted"></div>
+  <section id="card" class="card"></section>
+  <div class="actions">
+    <button id="check" class="primary">Проверить</button>
+    <button id="next" class="primary" hidden>Далее</button>
+  </div>
+</main>
+
+<script>
+/* ===== ДАННЫЕ: заменяются под тему тренажёра ===== */
+const QUIZ = {
+  title: "Осмос и плазмолиз",
+  subtitle: "Биология · цитология · 9 класс · подготовка к ОГЭ",
+  questions: [
+    {type:"single", text:"Что такое осмос?",
+     options:["Диффузия растворённых веществ через мембрану с затратой АТФ","Односторонняя диффузия воды через полупроницаемую мембрану","Активный перенос ионов против градиента концентрации","Поглощение клеткой твёрдых частиц"], answer:1,
+     explain:"Осмос — это односторонняя диффузия воды через полупроницаемую мембрану. Энергия АТФ при этом не расходуется."},
+    {type:"single", text:"Клетки кожицы лука поместили в 10%-й раствор поваренной соли. Концентрация солей в клеточном соке намного ниже. Что произойдёт с клетками?",
+     options:["Клетки набухнут и лопнут","Вода начнёт выходить из клеток, возникнет плазмолиз","Движения воды не будет","Соль войдёт в клетки, и их объём увеличится"], answer:1,
+     explain:"Раствор гипертонический: вода по законам осмоса уходит из клетки туда, где концентрация выше. Протопласт сжимается и отходит от стенки — это плазмолиз."},
+    {type:"multi", text:"Выберите три верных утверждения об осмосе.",
+     options:["Вода перемещается через полупроницаемую мембрану","Вода перемещается в сторону меньшей концентрации растворённых веществ","Вода перемещается в сторону большей концентрации растворённых веществ","Для осмоса необходима энергия АТФ","Осмос — частный случай диффузии (диффузия воды)","Растворённые вещества свободно проходят через мембрану в ходе осмоса"], answer:[0,2,4],
+     explain:"Осмос — диффузия воды через полупроницаемую мембрану в сторону большей концентрации веществ. Энергия не нужна, а растворённые вещества мембрана не пропускает."},
+    {type:"match", text:"Установите соответствие между раствором (по отношению к клетке) и тем, что происходит с водой.",
+     left:["Гипертонический","Гипотонический","Изотонический"],
+     right:["Вода входит в клетку интенсивнее, чем выходит","Вода выходит из клетки интенсивнее, чем входит","Потоки воды в клетку и из неё равны","Клетка активно поглощает соль с затратой АТФ"], answer:[1,0,2],
+     explain:"Гипертонический раствор (концентрация выше, чем в клетке) — вода выходит. Гипотонический (ниже) — вода входит. Изотонический — потоки равны."},
+    {type:"sequence", text:"Расположите этапы плазмолиза в правильной последовательности. Запишите получившуюся последовательность цифр.",
+     options:["Протопласт отходит от клеточной стенки","Клетку поместили в гипертонический раствор","Объём вакуоли и протопласта уменьшается","Вода выходит из клетки по законам осмоса"], answer:"2431",
+     explain:"Клетка в гипертоническом растворе (2) → вода выходит (4) → объём уменьшается (3) → протопласт отходит от стенки (1)."},
+    {type:"single", text:"Клетку лука после плазмолиза перенесли в чистую воду. Что произойдёт?",
+     options:["Плазмолиз усилится","Клетка сразу погибнет","Вода войдёт в клетку, и протопласт вернётся к клеточной стенке (деплазмолиз)","Ничего не изменится"], answer:2,
+     explain:"Вода становится гипотонической по отношению к клетке, вода входит внутрь, протопласт расправляется. Это явление называется деплазмолизом."},
+    {type:"single", text:"Почему растительная клетка не лопается, если поместить её в чистую воду?",
+     options:["В клетке растения нет мембраны","Вода не проходит через мембрану растительной клетки","Прочная клеточная стенка не даёт клетке чрезмерно растянуться","Вакуоль выводит лишнюю воду наружу"], answer:2,
+     explain:"Давление содержимого прижимает протопласт к клеточной стенке, а жёсткая стенка препятствует разрыву клетки."},
+    {type:"multi", text:"Выберите два верных признака клетки в состоянии тургора.",
+     options:["Клеточная стенка слегка растянута давлением содержимого","Протопласт отошёл от клеточной стенки","Вакуоль заполнена клеточным соком, клетка упругая","Клетка находится в гипертоническом растворе","Листья растения вянут"], answer:[0,2],
+     explain:"Тургор — упругое состояние клетки: вакуоль заполнена, протопласт прижат к стенке, стенка растянута. Остальные признаки характерны для плазмолиза и завядания."},
+    {type:"numeric", text:"Физиологический раствор изотоничен клеткам крови человека. Массовая доля NaCl в нём 0,9%. Вычислите массу NaCl в 500 г такого раствора. Ответ округлите до десятых.",
+     answer:4.5, tolerance:0.05, unit:"г",
+     explain:"m(NaCl) = 500 · 0,009 = 4,5 г."},
+    {type:"single", text:"Почему растения плохо растут на сильно засолённой почве?",
+     options:["Соли разрушают клеточную стенку корня","Почвенный раствор гипертоничен по отношению к клеткам корня, и вода плохо поступает в корень","Растения совсем не нуждаются в минеральных солях","Соли блокируют фотосинтез в листьях напрямую"], answer:1,
+     explain:"Если концентрация солей в почве выше, чем в клетках корня, вода не поступает в корень или даже уходит из него, и растение испытывает нехватку воды."}
+  ]
+};
+/* ===== КОНЕЦ ДАННЫХ. Ниже логику не менять ===== */
+
+const LET = ['А','Б','В','Г','Д','Е','Ж','З'];
+const Q = QUIZ.questions;
+const $ = s => document.querySelector(s);
+let i = 0, score = 0, locked = false;
+
+document.title = QUIZ.title;
+$('#title').textContent = QUIZ.title;
+$('#subtitle').textContent = QUIZ.subtitle || '';
+
+function digits(s){ return String(s).replace(/\D/g, ''); }
+
+function render(){
+  locked = false;
+  const q = Q[i];
+  $('#bar').style.width = (i / Q.length * 100) + '%';
+  $('#meta').textContent = 'Задание ' + (i + 1) + ' из ' + Q.length;
+  let h = '<div class="qtext">' + q.text + '</div>';
+  if (q.type === 'single' || q.type === 'multi'){
+    const t = q.type === 'single' ? 'radio' : 'checkbox';
+    if (q.type === 'multi') h += '<div class="hint muted">Выберите все верные ответы.</div>';
+    h += q.options.map((o, k) =>
+      '<label class="opt" data-k="' + k + '"><input type="' + t + '" name="a" value="' + k + '"><span>' + o + '</span></label>'
+    ).join('');
+  } else if (q.type === 'match'){
+    h += '<div class="cols"><div><b>Объекты</b>' +
+      q.left.map((l, k) => '<div class="row"><span class="lt">' + LET[k] + ')</span> ' + l + '</div>').join('') +
+      '</div><div><b>Варианты</b>' +
+      q.right.map((r, k) => '<div class="row"><span class="lt">' + (k + 1) + ')</span> ' + r + '</div>').join('') +
+      '</div></div><div class="sel">' +
+      q.left.map((l, k) => '<label>' + LET[k] + ' <select data-k="' + k + '"><option value="">—</option>' +
+        q.right.map((r, m) => '<option value="' + m + '">' + (m + 1) + '</option>').join('') + '</select></label>').join('') +
+      '</div>';
+  } else if (q.type === 'numeric'){
+    h += '<input id="num" class="txt" type="text" inputmode="decimal" autocomplete="off" placeholder="Введите число">' +
+      (q.unit ? ' <span class="muted">' + q.unit + '</span>' : '');
+  } else if (q.type === 'sequence'){
+    h += q.options.map((o, k) => '<div class="row"><span class="lt">' + (k + 1) + ')</span> ' + o + '</div>').join('') +
+      '<div style="margin-top:10px"><input id="seq" class="txt" type="text" inputmode="numeric" autocomplete="off" placeholder="Например: 2143"></div>';
+  }
+  h += '<div id="fb"></div>';
+  $('#card').innerHTML = h;
+  $('#check').hidden = false;
+  $('#next').hidden = true;
+  const first = $('#num') || $('#seq');
+  if (first) first.focus();
+}
+
+function warn(){
+  $('#fb').innerHTML = '<div class="fb warn">Сначала дайте ответ.</div>';
+}
+
+function check(){
+  if (locked) return;
+  const q = Q[i];
+  let ok = false, correct = '';
+
+  if (q.type === 'single'){
+    const c = document.querySelector('input[name=a]:checked');
+    if (!c) return warn();
+    ok = +c.value === q.answer;
+    correct = q.options[q.answer];
+  } else if (q.type === 'multi'){
+    const got = [...document.querySelectorAll('input[name=a]:checked')].map(x => +x.value).sort();
+    if (!got.length) return warn();
+    const want = q.answer.slice().sort();
+    ok = got.length === want.length && got.every((v, k) => v === want[k]);
+    correct = q.answer.map(k => q.options[k]).join('; ');
+  } else if (q.type === 'match'){
+    const sels = [...document.querySelectorAll('select')];
+    if (sels.some(s => s.value === '')) return warn();
+    ok = sels.every((s, k) => +s.value === q.answer[k]);
+    correct = q.left.map((l, k) => LET[k] + '–' + (q.answer[k] + 1)).join(', ');
+  } else if (q.type === 'numeric'){
+    const v = parseFloat($('#num').value.replace(',', '.'));
+    if (isNaN(v)) return warn();
+    ok = Math.abs(v - q.answer) <= (q.tolerance || 0) + 1e-9;
+    correct = String(q.answer).replace('.', ',') + (q.unit ? ' ' + q.unit : '');
+  } else if (q.type === 'sequence'){
+    const d = digits($('#seq').value);
+    if (!d) return warn();
+    ok = d === digits(q.answer);
+    correct = q.answer;
+  }
+
+  locked = true;
+  if (ok) score++;
+
+  if (q.type === 'single' || q.type === 'multi'){
+    const right = q.type === 'single' ? [q.answer] : q.answer;
+    document.querySelectorAll('.opt').forEach(l => {
+      const k = +l.dataset.k, inp = l.querySelector('input');
+      if (right.includes(k)) l.classList.add('ok');
+      else if (inp.checked) l.classList.add('bad');
+      inp.disabled = true;
+    });
+  } else {
+    document.querySelectorAll('#card select, #card input').forEach(x => x.disabled = true);
+  }
+
+  $('#fb').innerHTML = '<div class="fb ' + (ok ? 'good' : 'wrong') + '"><b>' + (ok ? 'Верно!' : 'Неверно.') + '</b>' +
+    (ok ? '' : ' Правильный ответ: ' + correct) +
+    (q.explain ? '<div class="exp">' + q.explain + '</div>' : '') + '</div>';
+  $('#check').hidden = true;
+  $('#next').hidden = false;
+  $('#next').textContent = i === Q.length - 1 ? 'Показать результат' : 'Далее';
+}
+
+function finish(){
+  $('#bar').style.width = '100%';
+  $('#meta').textContent = 'Готово';
+  const pct = Math.round(score / Q.length * 100);
+  $('#card').innerHTML = '<div class="result"><div class="big">' + score + ' из ' + Q.length +
+    '</div><div class="muted">' + pct + '% верных ответов</div></div>';
+  $('#check').hidden = true;
+  $('#next').hidden = false;
+  $('#next').textContent = 'Пройти заново';
+  $('#next').dataset.restart = '1';
+}
+
+$('#check').addEventListener('click', check);
+$('#next').addEventListener('click', () => {
+  if ($('#next').dataset.restart){
+    delete $('#next').dataset.restart;
+    i = 0; score = 0; render(); return;
+  }
+  i++;
+  if (i >= Q.length) finish(); else render();
+});
+document.addEventListener('keydown', e => {
+  if (e.key !== 'Enter') return;
+  if (!$('#next').hidden) $('#next').click(); else if (!$('#check').hidden) $('#check').click();
+});
+
+render();
+</script>
+</body>
+</html>
