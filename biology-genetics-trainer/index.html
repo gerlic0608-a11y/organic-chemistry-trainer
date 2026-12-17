@@ -1,0 +1,219 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Тренажёр: ДНК, наследственность и деление</title>
+<meta name="claude:search" content="Интерактивный тренажёр по биологии для подготовки к ЕГЭ: ДНК, биосинтез белка, наследственность, митоз и мейоз. 13 заданий с мгновенной проверкой и пояснениями.">
+<style>
+:root{--bg:#f6f7f5;--card:#fff;--text:#1f2328;--muted:#656d76;--line:#d5dbe1;--accent:#1f6feb;--accent-text:#fff;--ok:#1a7f37;--okbg:#e6f4ea;--bad:#cf222e;--badbg:#fdecea}
+@media (prefers-color-scheme:dark){:root{--bg:#14171a;--card:#1e2328;--text:#e6e8ea;--muted:#9aa4ad;--line:#343b42;--accent:#58a6ff;--accent-text:#0d1117;--ok:#56d364;--okbg:#12301c;--bad:#ff7b72;--badbg:#3a1c1c}}
+*{box-sizing:border-box}
+html,body{margin:0}
+body{background:var(--bg);color:var(--text);font:16px/1.5 system-ui,-apple-system,"Segoe UI",Roboto,Arial,sans-serif}
+main{max-width:720px;margin:0 auto;padding:20px 16px 40px}
+h1{font-size:1.4rem;margin:0 0 4px}
+.muted{color:var(--muted)}
+.progress{height:6px;background:var(--line);border-radius:3px;margin:14px 0 8px;overflow:hidden}
+#bar{height:100%;width:0;background:var(--accent);transition:width .25s}
+.card{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:18px;margin-top:10px}
+.qtext{font-size:1.05rem;margin-bottom:12px}
+.hint{font-size:.9rem;margin-bottom:8px}
+.opt{display:flex;gap:10px;align-items:flex-start;padding:10px 12px;border:1px solid var(--line);border-radius:10px;margin:8px 0;cursor:pointer}
+.opt input{margin-top:5px}
+.opt.ok{border-color:var(--ok);background:var(--okbg)}
+.opt.bad{border-color:var(--bad);background:var(--badbg)}
+.cols{display:grid;grid-template-columns:1fr 1fr;gap:16px;margin-bottom:12px}
+@media (max-width:520px){.cols{grid-template-columns:1fr}}
+.row{padding:4px 0}
+.lt{font-weight:600;margin-right:4px}
+.sel{display:flex;flex-wrap:wrap;gap:12px}
+.sel label{display:flex;gap:6px;align-items:center;font-weight:600}
+select,.txt{font:inherit;color:var(--text);background:var(--card);border:1px solid var(--line);border-radius:8px;padding:8px 10px}
+.txt{width:100%;max-width:260px}
+.actions{margin-top:14px;display:flex;gap:10px}
+button{font:inherit;border:0;border-radius:10px;padding:10px 20px;cursor:pointer}
+button.primary{background:var(--accent);color:var(--accent-text);font-weight:600}
+.fb{margin-top:14px;padding:12px 14px;border-radius:10px;border:1px solid var(--line)}
+.fb.good{background:var(--okbg);border-color:var(--ok)}
+.fb.wrong{background:var(--badbg);border-color:var(--bad)}
+.fb.warn{background:var(--card);color:var(--muted)}
+.exp{margin-top:6px}
+.result{text-align:center;padding:10px 0}
+.result .big{font-size:2rem;font-weight:700}
+</style>
+</head>
+<body>
+<main>
+  <header>
+    <h1 id="title"></h1>
+    <div id="subtitle" class="muted"></div>
+  </header>
+  <div class="progress"><div id="bar"></div></div>
+  <div id="meta" class="muted"></div>
+  <section id="card" class="card"></section>
+  <div class="actions">
+    <button id="check" class="primary">Проверить</button>
+    <button id="next" class="primary" hidden>Далее</button>
+  </div>
+</main>
+
+<script>
+/* ===== ДАННЫЕ: заменяются под тему тренажёра ===== */
+const QUIZ = {
+ title:"ДНК, наследственность и деление клетки",
+ subtitle:"Биология · подготовка к ЕГЭ · 13 заданий",
+ questions:[
+ {type:"single",text:"Что входит в состав нуклеотида ДНК?",options:["Рибоза, азотистое основание, остаток фосфорной кислоты","Дезоксирибоза, азотистое основание, остаток фосфорной кислоты","Дезоксирибоза, аминокислота, остаток фосфорной кислоты","Рибоза, урацил, три остатка фосфорной кислоты"],answer:1,explain:"Мономер ДНК содержит дезоксирибозу, одно из оснований (А, Т, Г, Ц) и остаток фосфорной кислоты."},
+ {type:"multi",text:"Выберите три верных утверждения о молекуле ДНК эукариот.",options:["Две цепи антипараллельны","Аденин соединяется с тимином тремя водородными связями","Содержится в ядре, митохондриях и пластидах","Мономерами служат аминокислоты","Удваивается полуконсервативно","В состав входит урацил"],answer:[0,2,4],explain:"Между А и Т две водородные связи, мономеры ДНК — нуклеотиды, урацил характерен для РНК."},
+ {type:"numeric",text:"В двуцепочечной молекуле ДНК на долю аденина приходится 18% нуклеотидов. Сколько процентов приходится на гуанин?",answer:32,tolerance:0,unit:"%",explain:"А = Т = 18%, значит Г + Ц = 64%, а Г = 32%."},
+ {type:"match",text:"Установите соответствие между процессом и его результатом.",left:["Репликация","Транскрипция","Трансляция"],right:["Синтез полипептида","Удвоение ДНК","Синтез РНК на матрице ДНК"],answer:[1,2,0],explain:"Репликация копирует ДНК, транскрипция создаёт РНК, трансляция идёт на рибосомах."},
+ {type:"single",text:"Матричная цепь ДНК: 3′-ТАЦГГТАЦТ-5′. Какая иРНК на ней синтезируется?",options:["5′-АТГЦЦАТГА-3′","5′-АУГЦЦАУГА-3′","5′-УАЦГГУАЦУ-3′","5′-АУГГГАУГА-3′"],answer:1,explain:"иРНК комплементарна матричной цепи: А–У, Т–А, Г–Ц, Ц–Г."},
+ {type:"sequence",text:"Установите последовательность этапов биосинтеза белка.",options:["Присоединение аминокислот друг к другу на рибосоме","Транскрипция в ядре","Соединение иРНК с рибосомой","Выход иРНК в цитоплазму","Освобождение полипептида на стоп-кодоне"],answer:"24315",explain:"Транскрипция → выход иРНК → связывание с рибосомой → удлинение цепи → завершение."},
+ {type:"numeric",text:"Фрагмент двуцепочечной ДНК содержит 1200 нуклеотидов, из них 300 адениновых. Сколько водородных связей в этом фрагменте?",answer:1500,tolerance:0,explain:"А = Т = 300, Г = Ц = (1200 − 600) : 2 = 300. Связей: 300 · 2 + 300 · 3 = 1500."},
+ {type:"sequence",text:"Установите последовательность событий митоза.",options:["Расхождение сестринских хроматид к полюсам","Выстраивание хромосом в плоскости экватора","Спирализация хромосом и разрушение ядерной оболочки","Деспирализация хромосом и образование двух ядер"],answer:"3214",explain:"Профаза → метафаза → анафаза → телофаза."},
+ {type:"match",text:"Установите соответствие между признаком и типом деления.",left:["Конъюгация и кроссинговер","Образуются две генетически идентичные клетки","Образуются четыре гаплоидные клетки","Обеспечивает рост и регенерацию"],right:["Митоз","Мейоз"],answer:[1,0,1,0],explain:"Мейоз уменьшает число хромосом и создаёт разнообразие, митоз сохраняет набор."},
+ {type:"single",text:"В соматической клетке человека 46 хромосом. Сколько хромосом и молекул ядерной ДНК в клетке в метафазе I мейоза?",options:["23 хромосомы, 46 ДНК","46 хромосом, 46 ДНК","46 хромосом, 92 ДНК","92 хромосомы, 92 ДНК"],answer:2,explain:"После репликации каждая из 46 хромосом состоит из двух хроматид: 2n4c."},
+ {type:"numeric",text:"В диплоидной клетке организма 16 хромосом. Сколько хромосом будет в клетке в анафазе митоза?",answer:32,tolerance:0,explain:"Хроматиды разошлись и стали самостоятельными хромосомами: 4n4c, то есть 32."},
+ {type:"multi",text:"Выберите три источника комбинативной изменчивости.",options:["Кроссинговер","Замена нуклеотида в гене","Независимое расхождение гомологичных хромосом","Случайная встреча гамет","Удвоение участка хромосомы","Кратное увеличение числа хромосомных наборов"],answer:[0,2,3],explain:"Остальные варианты — генная, хромосомная и геномная мутации."},
+ {type:"numeric",text:"Скрещивают растения AaBb и aabb, гены наследуются независимо. Какова вероятность (в %) получить потомство с генотипом aabb?",answer:25,tolerance:0,unit:"%",explain:"AaBb даёт четыре типа гамет поровну, aabb — только ab. Доля aabb равна 1/4."}
+ ]
+};
+/* ===== КОНЕЦ ДАННЫХ. Ниже логику не менять ===== */
+
+const LET = ['А','Б','В','Г','Д','Е','Ж','З'];
+const Q = QUIZ.questions;
+const $ = s => document.querySelector(s);
+let i = 0, score = 0, locked = false;
+
+$('#title').textContent = QUIZ.title;
+$('#subtitle').textContent = QUIZ.subtitle || '';
+
+function digits(s){ return String(s).replace(/\D/g, ''); }
+
+function render(){
+  locked = false;
+  const q = Q[i];
+  $('#bar').style.width = (i / Q.length * 100) + '%';
+  $('#meta').textContent = 'Задание ' + (i + 1) + ' из ' + Q.length;
+  let h = '<div class="qtext">' + q.text + '</div>';
+  if (q.type === 'single' || q.type === 'multi'){
+    const t = q.type === 'single' ? 'radio' : 'checkbox';
+    if (q.type === 'multi') h += '<div class="hint muted">Выберите все верные ответы.</div>';
+    h += q.options.map((o, k) =>
+      '<label class="opt" data-k="' + k + '"><input type="' + t + '" name="a" value="' + k + '"><span>' + o + '</span></label>'
+    ).join('');
+  } else if (q.type === 'match'){
+    h += '<div class="cols"><div><b>Объекты</b>' +
+      q.left.map((l, k) => '<div class="row"><span class="lt">' + LET[k] + ')</span> ' + l + '</div>').join('') +
+      '</div><div><b>Варианты</b>' +
+      q.right.map((r, k) => '<div class="row"><span class="lt">' + (k + 1) + ')</span> ' + r + '</div>').join('') +
+      '</div></div><div class="sel">' +
+      q.left.map((l, k) => '<label>' + LET[k] + ' <select data-k="' + k + '"><option value="">—</option>' +
+        q.right.map((r, m) => '<option value="' + m + '">' + (m + 1) + '</option>').join('') + '</select></label>').join('') +
+      '</div>';
+  } else if (q.type === 'numeric'){
+    h += '<input id="num" class="txt" type="text" inputmode="decimal" autocomplete="off" placeholder="Введите число">' +
+      (q.unit ? ' <span class="muted">' + q.unit + '</span>' : '');
+  } else if (q.type === 'sequence'){
+    h += q.options.map((o, k) => '<div class="row"><span class="lt">' + (k + 1) + ')</span> ' + o + '</div>').join('') +
+      '<div style="margin-top:10px"><input id="seq" class="txt" type="text" inputmode="numeric" autocomplete="off" placeholder="Например: 2143"></div>';
+  }
+  h += '<div id="fb"></div>';
+  $('#card').innerHTML = h;
+  $('#check').hidden = false;
+  $('#next').hidden = true;
+  const first = $('#num') || $('#seq');
+  if (first) first.focus();
+}
+
+function warn(){
+  $('#fb').innerHTML = '<div class="fb warn">Сначала дайте ответ.</div>';
+}
+
+function check(){
+  if (locked) return;
+  const q = Q[i];
+  let ok = false, correct = '';
+
+  if (q.type === 'single'){
+    const c = document.querySelector('input[name=a]:checked');
+    if (!c) return warn();
+    ok = +c.value === q.answer;
+    correct = q.options[q.answer];
+  } else if (q.type === 'multi'){
+    const got = [...document.querySelectorAll('input[name=a]:checked')].map(x => +x.value).sort();
+    if (!got.length) return warn();
+    const want = q.answer.slice().sort();
+    ok = got.length === want.length && got.every((v, k) => v === want[k]);
+    correct = q.answer.map(k => q.options[k]).join('; ');
+  } else if (q.type === 'match'){
+    const sels = [...document.querySelectorAll('select')];
+    if (sels.some(s => s.value === '')) return warn();
+    ok = sels.every((s, k) => +s.value === q.answer[k]);
+    correct = q.left.map((l, k) => LET[k] + '–' + (q.answer[k] + 1)).join(', ');
+  } else if (q.type === 'numeric'){
+    const v = parseFloat($('#num').value.replace(',', '.'));
+    if (isNaN(v)) return warn();
+    ok = Math.abs(v - q.answer) <= (q.tolerance || 0) + 1e-9;
+    correct = String(q.answer).replace('.', ',') + (q.unit ? ' ' + q.unit : '');
+  } else if (q.type === 'sequence'){
+    const d = digits($('#seq').value);
+    if (!d) return warn();
+    ok = d === digits(q.answer);
+    correct = q.answer;
+  }
+
+  locked = true;
+  if (ok) score++;
+
+  if (q.type === 'single' || q.type === 'multi'){
+    const right = q.type === 'single' ? [q.answer] : q.answer;
+    document.querySelectorAll('.opt').forEach(l => {
+      const k = +l.dataset.k, inp = l.querySelector('input');
+      if (right.includes(k)) l.classList.add('ok');
+      else if (inp.checked) l.classList.add('bad');
+      inp.disabled = true;
+    });
+  } else {
+    document.querySelectorAll('#card select, #card input').forEach(x => x.disabled = true);
+  }
+
+  $('#fb').innerHTML = '<div class="fb ' + (ok ? 'good' : 'wrong') + '"><b>' + (ok ? 'Верно!' : 'Неверно.') + '</b>' +
+    (ok ? '' : ' Правильный ответ: ' + correct) +
+    (q.explain ? '<div class="exp">' + q.explain + '</div>' : '') + '</div>';
+  $('#check').hidden = true;
+  $('#next').hidden = false;
+  $('#next').textContent = i === Q.length - 1 ? 'Показать результат' : 'Далее';
+}
+
+function finish(){
+  $('#bar').style.width = '100%';
+  $('#meta').textContent = 'Готово';
+  const pct = Math.round(score / Q.length * 100);
+  $('#card').innerHTML = '<div class="result"><div class="big">' + score + ' из ' + Q.length +
+    '</div><div class="muted">' + pct + '% верных ответов</div></div>';
+  $('#check').hidden = true;
+  $('#next').hidden = false;
+  $('#next').textContent = 'Пройти заново';
+  $('#next').dataset.restart = '1';
+}
+
+$('#check').addEventListener('click', check);
+$('#next').addEventListener('click', () => {
+  if ($('#next').dataset.restart){
+    delete $('#next').dataset.restart;
+    i = 0; score = 0; render(); return;
+  }
+  i++;
+  if (i >= Q.length) finish(); else render();
+});
+document.addEventListener('keydown', e => {
+  if (e.key !== 'Enter') return;
+  if (!$('#next').hidden) $('#next').click(); else if (!$('#check').hidden) $('#check').click();
+});
+
+render();
+</script>
+</body>
+</html>
