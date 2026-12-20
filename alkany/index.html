@@ -1,0 +1,72 @@
+<!doctype html>
+<html lang="ru">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="description" content="Интерактивный тренажёр по алканам для подготовки к ЕГЭ по химии: 25 карточек от базового до повышенного уровня.">
+<title>Алканы — интерактивный тренажёр ЕГЭ</title>
+<style>
+:root{--ink:#202b36;--muted:#687681;--paper:#f5f3ee;--card:#fffefa;--line:#e4e0d7;--accent:#245b57;--accent2:#d9e9e3;--gold:#c28a3a;--shadow:0 18px 55px rgba(33,47,53,.11)}
+*{box-sizing:border-box}body{margin:0;background:radial-gradient(circle at 12% 8%,#e6eee8 0,transparent 32%),var(--paper);color:var(--ink);font-family:Inter,ui-sans-serif,system-ui,-apple-system,"Segoe UI",sans-serif;min-height:100vh}
+.shell{max-width:1060px;margin:auto;padding:34px 24px 54px}.top{display:flex;justify-content:space-between;align-items:center;gap:18px;margin-bottom:34px}.brand{font-size:12px;letter-spacing:.19em;text-transform:uppercase;color:var(--accent);font-weight:800}.tag{font-size:12px;color:var(--muted);border:1px solid var(--line);border-radius:99px;padding:8px 12px;background:#ffffff9c}
+.hero{display:grid;grid-template-columns:1.2fr .8fr;gap:32px;align-items:end;margin-bottom:26px}.eyebrow{color:var(--gold);font-size:12px;font-weight:800;letter-spacing:.16em;text-transform:uppercase}.hero h1{font-family:Georgia,"Times New Roman",serif;font-weight:500;font-size:clamp(38px,6vw,66px);line-height:.98;letter-spacing:-.04em;margin:12px 0 14px}.hero p{color:var(--muted);line-height:1.6;max-width:610px;margin:0}.hero-note{border-left:2px solid var(--gold);padding:10px 0 10px 18px;color:#56636b;font-size:14px;line-height:1.55}.toolbar{display:flex;justify-content:space-between;align-items:center;gap:16px;margin:24px 0 12px}.progress-copy{font-size:13px;color:var(--muted)}.progress-copy strong{color:var(--ink)}.bar{height:6px;background:#e4e3dc;border-radius:9px;overflow:hidden;margin:9px 0 24px}.bar>span{display:block;height:100%;width:0;background:var(--accent);transition:width .25s}
+.deck{background:var(--card);border:1px solid var(--line);border-radius:24px;box-shadow:var(--shadow);padding:clamp(22px,4vw,42px);min-height:390px;display:flex;flex-direction:column;position:relative;overflow:hidden}.deck:before{content:"";position:absolute;width:260px;height:260px;border:1px solid #e8e4d9;border-radius:50%;right:-110px;top:-130px;pointer-events:none}.card-meta{display:flex;justify-content:space-between;gap:12px;align-items:center;position:relative}.level{font-size:11px;font-weight:800;letter-spacing:.12em;text-transform:uppercase;color:var(--accent);background:var(--accent2);padding:8px 11px;border-radius:99px}.counter{font-variant-numeric:tabular-nums;color:var(--muted);font-size:13px}.card-content{flex:1;display:flex;flex-direction:column;justify-content:center;align-items:center;text-align:center;padding:34px 12px 26px;position:relative}.side-label{font-size:11px;text-transform:uppercase;letter-spacing:.18em;color:#9a8a70;font-weight:800;margin-bottom:18px}.question{font-family:Georgia,"Times New Roman",serif;font-size:clamp(25px,4vw,39px);line-height:1.25;max-width:760px}.answer{font-size:clamp(17px,2.3vw,22px);line-height:1.65;max-width:760px;white-space:pre-line}.hint{font-size:13px;color:#8a9294;margin-top:20px}.actions{display:flex;justify-content:center;gap:10px;flex-wrap:wrap;margin-top:10px}.btn{border:1px solid var(--line);background:#fff;color:var(--ink);border-radius:12px;padding:12px 17px;font-size:14px;font-weight:700;cursor:pointer;transition:.18s}.btn:hover{transform:translateY(-1px);border-color:#9aaba5}.btn:focus-visible{outline:3px solid #9ec8bb;outline-offset:2px}.btn.primary{background:var(--accent);border-color:var(--accent);color:white}.btn.good{background:#e7f1e9;border-color:#c9ddce;color:#285b3a}.btn.again{background:#f8eee0;border-color:#ead7b9;color:#825a22}.nav{display:flex;justify-content:space-between;align-items:center;gap:12px;margin-top:20px}.navgroup{display:flex;gap:9px}.status{font-size:12px;color:var(--muted);text-align:center;margin-top:14px;min-height:18px}.bottom{display:flex;justify-content:space-between;align-items:center;gap:16px;margin-top:24px;color:var(--muted);font-size:12px}.bottom button{background:none;border:0;color:var(--accent);text-decoration:underline;cursor:pointer;font:inherit}.topics{display:flex;gap:8px;flex-wrap:wrap;margin-top:20px}.topic{font-size:11px;color:#67736f;background:#e9ece6;border-radius:99px;padding:7px 10px}.footer{margin-top:38px;border-top:1px solid var(--line);padding-top:18px;display:flex;justify-content:space-between;gap:20px;color:#8a9294;font-size:11px}.hidden{display:none!important}
+@media(max-width:700px){.shell{padding:22px 15px 38px}.hero{grid-template-columns:1fr;gap:18px}.hero-note{max-width:520px}.deck{min-height:430px}.toolbar{align-items:flex-start}.bottom,.footer{align-items:flex-start;flex-direction:column}.nav{align-items:stretch;flex-direction:column}.navgroup .btn{flex:1}}
+@media print{body{background:white}.shell{max-width:none;padding:10mm}.top,.toolbar,.bar,.actions,.nav,.bottom,.footer{display:none!important}.deck{box-shadow:none;border:1px solid #aaa;min-height:240mm;break-after:page}.hero{margin-bottom:12px}}
+</style></head>
+<body><main class="shell">
+<header class="top"><div class="brand">Химия · подготовка к ЕГЭ</div><div class="tag">Учебный тренажёр · 25 карточек</div></header>
+<section class="hero"><div><div class="eyebrow">Органическая химия / раздел 01</div><h1>Алканы</h1><p>От строения молекул до способов получения и расчётных задач. Проходи карточки последовательно, проверяй себя и отмечай темы, которые нужно повторить.</p></div><div class="hero-note">Маршрут обучения: <b>строение → номенклатура и изомерия → химические свойства → получение → задания повышенного уровня.</b></div></section>
+<div class="toolbar"><div class="progress-copy"><strong id="doneCount">0 из 25 изучено</strong><span> · </span><span id="repeatCount">0 на повторение</span></div><div class="progress-copy" id="percent">0%</div></div><div class="bar" role="progressbar" aria-label="Общий прогресс" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0" id="progressBar"><span id="progressFill"></span></div>
+<section class="deck" aria-live="polite"><div class="card-meta"><span class="level" id="level">Базовый уровень</span><span class="counter" id="counter">01 / 25</span></div><div class="card-content" id="cardContent"><div class="side-label" id="sideLabel">Вопрос</div><div class="question" id="question">Какая общая формула алканов?</div><div class="answer hidden" id="answer"></div><div class="hint" id="hint">Подумай и сформулируй ответ до переворота карточки.</div></div><div class="actions"><button class="btn primary" id="flipCard" type="button">Показать ответ</button><button class="btn good" id="markKnown" type="button">✓ Знаю</button><button class="btn again" id="markRepeat" type="button">↻ Повторить</button></div><div class="status" id="status" role="status"></div></section>
+<div class="nav"><div class="navgroup"><button class="btn" id="prevCard" type="button">← Назад</button><button class="btn" id="nextCard" type="button">Далее →</button></div><div class="navgroup"><button class="btn" id="shuffleCard" type="button">Перемешать</button><button class="btn" id="restartOrder" type="button">По порядку</button></div></div>
+<div class="topics"><span class="topic">01–09 · Строение и изомерия</span><span class="topic">10–15 · Химические свойства</span><span class="topic">16–21 · Получение</span><span class="topic">22–25 · Повышенный уровень</span></div>
+<div class="bottom"><span>Прогресс сохраняется в этом браузере на данном устройстве.</span><button id="resetProgress" type="button">Сбросить отметки</button></div>
+<footer class="footer"><span>Тренажёр для учебной работы · ЕГЭ по химии</span><span>Версия макета 1.0</span></footer>
+</main>
+<script>
+const cards = [
+{front:"Какая общая формула предельных ациклических углеводородов?",back:"CₙH₂ₙ₊₂, где n ≥ 1. Например: CH₄, C₂H₆, C₃H₈.",level:0},
+{front:"Какие химические связи присутствуют в алканах?",back:"Только одинарные σ-связи: C–C и C–H. Связь C–C неполярная, C–H слабополярная.",level:0},
+{front:"Какой тип гибридизации у атомов углерода в алканах?",back:"sp³-гибридизация. У каждого атома углерода четыре σ-связи.",level:0},
+{front:"Какова геометрия окружения атома углерода в алканах?",back:"Тетраэдрическая; валентный угол близок к 109,5°.",level:0},
+{front:"Запиши сокращённую структурную формулу пропана.",back:"CH₃–CH₂–CH₃. Молекулярная формула: C₃H₈.",level:0},
+{front:"Сколько структурных изомеров имеет бутан C₄H₁₀? Назови их.",back:"Два: бутан (н-бутан) и 2-метилпропан (изобутан).",level:0},
+{front:"Назови вещество: CH₃–CH(CH₃)–CH₃.",back:"2-метилпропан. Главная цепь содержит три атома углерода.",level:0},
+{front:"Сколько σ-связей в молекуле этана C₂H₆?",back:"7 σ-связей: шесть C–H и одна C–C.",level:0},
+{front:"Почему алканы называют насыщенными углеводородами?",back:"Между атомами углерода только одинарные связи; углеродная цепь не содержит кратных связей.",level:0},
+{front:"Какие вещества образуются при полном сгорании алканов?",back:"Углекислый газ CO₂ и вода H₂O.",level:1},
+{front:"Составь уравнение полного сгорания пропана.",back:"C₃H₈ + 5O₂ → 3CO₂ + 4H₂O.",level:1},
+{front:"Как называется реакция алканов с хлором на свету?",back:"Радикальное замещение — реакция галогенирования.",level:1},
+{front:"Запиши уравнение первой стадии хлорирования метана.",back:"CH₄ + Cl₂ → CH₃Cl + HCl (свет). Образуется хлорметан.",level:1},
+{front:"Какой продукт образуется при монобромировании этана?",back:"Бромэтан: C₂H₆ + Br₂ → C₂H₅Br + HBr (свет).",level:1},
+{front:"Что такое крекинг алканов?",back:"Расщепление крупных углеводородных молекул на более мелкие; часто образуются алкан и алкен.",level:1},
+{front:"Запиши уравнение дегидрирования этана.",back:"C₂H₆ → C₂H₄ + H₂ (нагревание, катализатор). Это отщепление водорода.",level:1},
+{front:"Как получить этан из этена? Запиши уравнение и условия.",back:"Гидрирование: C₂H₄ + H₂ → C₂H₆ (Ni, нагревание).",level:1},
+{front:"Как получить метан из ацетата натрия?",back:"CH₃COONa + NaOH → CH₄ + Na₂CO₃ (CaO, нагревание). Сплавление с натронной известью.",level:2},
+{front:"Как получить метан гидролизом карбида алюминия?",back:"Al₄C₃ + 12H₂O → 4Al(OH)₃ + 3CH₄.",level:2},
+{front:"Как получить бутан реакцией Вюрца из бромэтана?",back:"2C₂H₅Br + 2Na → C₄H₁₀ + 2NaBr (сухой эфир). Соединяются два этильных радикала.",level:2},
+{front:"Какой алкан образуется при декарбоксилировании пропионата натрия?",back:"Этан: C₂H₅COONa + NaOH → C₂H₆ + Na₂CO₃ (CaO, нагревание). Число атомов C уменьшается на один.",level:2},
+{front:"Сколько структурных изомеров имеет пентан C₅H₁₂? Назови их.",back:"Три: пентан, 2-метилбутан и 2,2-диметилпропан.",level:2},
+{front:"Какие два монохлорпроизводных образуются при хлорировании пропана?",back:"1-хлорпропан и 2-хлорпропан: CH₃CH₂CH₂Cl и CH₃CHClCH₃.",level:2},
+{front:"Какой объём CO₂ (н. у.) образуется при полном сгорании 2 моль пропана?",back:"Уравнение: C₃H₈ + 5O₂ → 3CO₂ + 4H₂O. Из 1 моль пропана — 3 моль CO₂; из 2 моль — 6 моль. V = 6 × 22,4 = 134,4 л.",level:2},
+{front:"Какой объём O₂ (н. у.) нужен для полного сгорания 11,2 л метана?",back:"CH₄ + 2O₂ → CO₂ + 2H₂O. Объёмы относятся как 1:2. V(O₂) = 11,2 × 2 = 22,4 л.",level:2}
+];
+let order=cards.map((_,i)=>i), index=0, revealed=false;
+const STORAGE_KEY='alkanesEgeTrainer_v1';
+let marks={}; try{marks=JSON.parse(localStorage.getItem(STORAGE_KEY)||'{}')||{}}catch(e){marks={}}
+const $=id=>document.getElementById(id);
+function save(){try{localStorage.setItem(STORAGE_KEY,JSON.stringify(marks))}catch(e){}}
+function current(){return cards[order[index]]}
+function render(){const c=current();$('counter').textContent=String(index+1).padStart(2,'0')+' / '+cards.length;$('level').textContent=(order[index]<9)?'Базовый уровень':(order[index]<15)?'Средний уровень':(order[index]<21)?'Получение алканов':'Повышенный уровень';$('sideLabel').textContent=revealed?'Ответ':'Вопрос';$('question').textContent=c.front;$('answer').textContent=c.back;$('question').classList.toggle('hidden',revealed);$('answer').classList.toggle('hidden',!revealed);$('hint').textContent=revealed?'Сравни ответ со своим решением. Если ошибся — отметь «Повторить».':'Подумай и сформулируй ответ до переворота карточки.';$('flipCard').textContent=revealed?'Показать вопрос':'Показать ответ';$('status').textContent=marks[order[index]]==='known'?'✓ Отмечено: знаю':marks[order[index]]==='repeat'?'↻ Отмечено: повторить':'';updateProgress();}
+function flipCard(){revealed=!revealed;render()}
+function nextCard(){index=(index+1)%order.length;revealed=false;render()}
+function prevCard(){index=(index-1+order.length)%order.length;revealed=false;render()}
+function mark(value){marks[order[index]]=value;save();render();}
+function updateProgress(){const known=Object.values(marks).filter(x=>x==='known').length,repeat=Object.values(marks).filter(x=>x==='repeat').length,done=known+repeat,pct=Math.round(done/cards.length*100);$('doneCount').textContent=done+' из '+cards.length+' изучено';$('repeatCount').textContent=repeat+' на повторение';$('percent').textContent=pct+'%';$('progressFill').style.width=pct+'%';$('progressBar').setAttribute('aria-valuenow',pct)}
+function shuffle(){for(let i=order.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[order[i],order[j]]=[order[j],order[i]]}index=0;revealed=false;render()}
+function restartOrder(){order=cards.map((_,i)=>i);index=0;revealed=false;render()}
+function resetProgress(){if(confirm('Сбросить все отметки о знании карточек?')){marks={};save();render()}}
+$('flipCard').addEventListener('click',flipCard);$('nextCard').addEventListener('click',nextCard);$('prevCard').addEventListener('click',prevCard);$('markKnown').addEventListener('click',()=>mark('known'));$('markRepeat').addEventListener('click',()=>mark('repeat'));$('shuffleCard').addEventListener('click',shuffle);$('restartOrder').addEventListener('click',restartOrder);$('resetProgress').addEventListener('click',resetProgress);
+document.addEventListener('keydown',e=>{if(e.target.tagName==='BUTTON')return;if(e.key==='ArrowRight')nextCard();if(e.key==='ArrowLeft')prevCard();if(e.key===' '){e.preventDefault();flipCard()}});
+render();
+</script></body></html>
