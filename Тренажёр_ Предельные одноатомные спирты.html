@@ -1,0 +1,1039 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Тренажёр: Предельные одноатомные спирты — ЕГЭ по химии</title>
+  <!-- Подключение Tailwind CSS -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <!-- Шрифт Inter для чёткой типографики -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          fontFamily: { sans: ['Inter', 'sans-serif'] },
+          colors: {
+            navy: '#1e3a5f',
+            'navy-light': '#2c5a8f',
+            'navy-soft': '#e8f1fa',
+            surface: '#f4f8fc'
+          }
+        }
+      }
+    };
+  </script>
+  <style>
+    body {
+      background: linear-gradient(180deg, #eef5fc 0%, #f8fbff 100%);
+      color: #1e293b;
+      min-height: 100vh;
+    }
+    sub, sup {
+      font-size: 75%;
+      line-height: 0;
+      position: relative;
+      vertical-align: baseline;
+    }
+    sub { bottom: -0.22em; }
+    sup { top: -0.45em; }
+    /* Плавное появление карточек */
+    .fade-in {
+      animation: fadeIn 0.25s ease-out;
+    }
+    @keyframes fadeIn {
+      from { opacity: 0; transform: translateY(6px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+  </style>
+</head>
+<body class="font-sans antialiased">
+
+  <!-- Основной контейнер приложения -->
+  <div class="max-w-3xl mx-auto px-4 py-6 sm:py-8">
+
+    <!-- Шапка тренажёра -->
+    <header class="bg-white rounded-3xl border border-slate-200/80 shadow-sm p-5 sm:p-6 mb-5">
+      <div class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4">
+        <div>
+          <span class="inline-flex items-center px-3 py-1 rounded-full bg-navy-soft text-navy text-xs font-bold uppercase tracking-wider mb-2">
+            Химия • Подготовка к ЕГЭ • 10 класс
+          </span>
+          <h1 class="text-2xl sm:text-3xl font-extrabold text-navy leading-tight">
+            Предельные одноатомные спирты
+          </h1>
+          <p class="text-sm text-slate-500 mt-1">
+            Интерактивный тренажёр: 20 вопросов ЕГЭ и 20 карточек по условиям реакций
+          </p>
+        </div>
+        <button id="openTheoryBtn" type="button"
+          class="inline-flex items-center justify-center gap-2 px-4 py-2.5 rounded-2xl bg-navy text-white text-sm font-semibold hover:bg-navy-light transition-colors shadow-sm shrink-0">
+          <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M12 6.253v13m0-13C10.832 5.477 9.246 5 7.5 5S4.168 5.477 3 6.253v13C4.168 18.477 5.754 18 7.5 18s3.332.477 4.5 1.253m0-13C13.168 5.477 14.754 5 16.5 5c1.747 0 3.332.477 4.5 1.253v13C19.832 18.477 18.247 18 16.5 18c-1.746 0-3.332.477-4.5 1.253" />
+          </svg>
+          <span>Краткая теория</span>
+        </button>
+      </div>
+
+      <!-- Переключатель режимов -->
+      <div class="grid grid-cols-2 gap-2.5 mt-5 p-1.5 bg-surface rounded-2xl border border-slate-200/70">
+        <button id="modeTestBtn" type="button"
+          class="py-2.5 px-3 rounded-xl text-sm font-bold transition-all bg-white text-navy shadow-sm">
+          Тест ЕГЭ (20)
+        </button>
+        <button id="modeConditionsBtn" type="button"
+          class="py-2.5 px-3 rounded-xl text-sm font-semibold transition-all text-slate-600 hover:text-navy">
+          Условия реакций (20)
+        </button>
+      </div>
+    </header>
+
+    <!-- Панель прогресса и управления -->
+    <section id="statusBar" class="bg-white rounded-2xl border border-slate-200/80 p-4 mb-5 shadow-sm">
+      <div class="flex flex-wrap items-center justify-between gap-2 text-sm font-semibold mb-2.5">
+        <span id="progressText" class="text-navy">Вопрос 1 из 20</span>
+        <div class="flex flex-wrap items-center gap-2">
+          <button id="shuffleBtn" type="button"
+            class="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-slate-100 text-slate-700 hover:bg-navy-soft hover:text-navy transition-colors text-xs font-semibold">
+            <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M4 4v5h.582m15.356 2A8.001 8.001 0 004.582 9m0 0H9m11 11v-5h-.581m0 0a8.003 8.003 0 01-15.357-2m15.357 2H15" />
+            </svg>
+            <span>Перемешать</span>
+          </button>
+          <button id="resetBtn" type="button"
+            class="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-slate-100 text-slate-700 hover:bg-rose-50 hover:text-rose-700 transition-colors text-xs font-semibold">
+            <span>Сбросить</span>
+          </button>
+          <span id="scoreText" class="text-navy-light bg-navy-soft px-3 py-1 rounded-full text-xs sm:text-sm font-bold">
+            Верно: 0
+          </span>
+        </div>
+      </div>
+      <div class="w-full h-2.5 bg-slate-100 rounded-full overflow-hidden">
+        <div id="progressBar" class="h-full bg-navy-light rounded-full transition-all duration-300" style="width: 5%"></div>
+      </div>
+    </section>
+
+    <!-- Рабочая область для карточки задания или итогов -->
+    <main id="workspace" class="min-h-[340px]">
+      <!-- Контент генерируется через JavaScript -->
+    </main>
+
+    <footer class="text-center text-xs text-slate-400 mt-8 pb-4">
+      Тренажёр по органической химии • Все данные проверены и загружаются локально
+    </footer>
+  </div>
+
+  <!-- Модальное окно-шпаргалка «Краткая теория» -->
+  <div id="theoryModal" class="fixed inset-0 z-50 hidden items-end sm:items-center justify-center bg-slate-900/40 backdrop-blur-xs p-0 sm:p-4">
+    <div class="bg-white w-full max-w-2xl max-h-[88vh] rounded-t-3xl sm:rounded-3xl shadow-2xl border border-slate-200 flex flex-col overflow-hidden fade-in">
+      <div class="flex items-center justify-between px-5 py-4 border-b border-slate-200 bg-surface">
+        <div>
+          <span class="text-xs font-bold uppercase tracking-wider text-navy-light">Шпаргалка</span>
+          <h2 class="text-lg font-extrabold text-navy">Краткая теория: Одноатомные спирты</h2>
+        </div>
+        <button id="closeTheoryBtn" type="button"
+          class="p-2 rounded-xl text-slate-500 hover:bg-slate-200/70 hover:text-slate-800 transition-colors" aria-label="Закрыть">
+          <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12" />
+          </svg>
+        </button>
+      </div>
+      <div class="p-5 overflow-y-auto space-y-4 text-sm text-slate-700 leading-relaxed">
+        <div class="p-4 rounded-2xl bg-navy-soft/60 border border-blue-100">
+          <div class="font-bold text-navy mb-1">1. Общая формула и строение</div>
+          <p>Общая формула: <strong>C<sub>n</sub>H<sub>2n+1</sub>OH</strong> (n &ge; 1) или <strong>C<sub>n</sub>H<sub>2n+2</sub>O</strong>.</p>
+          <p class="mt-1">Функциональная группа <strong>–OH</strong> связана с атомом углерода в <strong>sp<sup>3</sup>-гибридизации</strong>. Между молекулами образуются водородные связи &rarr; высокие температуры кипения и хорошая растворимость низших спиртов (C<sub>1</sub>–C<sub>3</sub>) в воде.</p>
+        </div>
+
+        <div class="p-4 rounded-2xl bg-surface border border-slate-200">
+          <div class="font-bold text-navy mb-1">2. Классификация и изомерия</div>
+          <ul class="list-disc pl-5 space-y-1">
+            <li><strong>Первичные</strong> (R–CH<sub>2</sub>–OH): этанол, пропанол-1.</li>
+            <li><strong>Вторичные</strong> (R<sub>2</sub>CH–OH): пропанол-2, бутанол-2.</li>
+            <li><strong>Третичные</strong> (R<sub>3</sub>C–OH): 2-метилпропанол-2.</li>
+            <li><strong>Изомерия:</strong> углеродного скелета (с C<sub>4</sub>), положения группы –OH (с C<sub>3</sub>), межклассовая — с простыми эфирами (C<sub>n</sub>H<sub>2n+2</sub>O, с C<sub>2</sub>).</li>
+          </ul>
+        </div>
+
+        <div class="p-4 rounded-2xl bg-surface border border-slate-200">
+          <div class="font-bold text-navy mb-1">3. Основные химические свойства</div>
+          <ul class="list-disc pl-5 space-y-1">
+            <li><strong>С активными металлами (Na, K):</strong> 2C<sub>2</sub>H<sub>5</sub>OH + 2Na &rarr; 2C<sub>2</sub>H<sub>5</sub>ONa + H<sub>2</sub>&uarr;. <em>Со щелочами (NaOH, KOH) НЕ реагируют!</em></li>
+            <li><strong>Внутримолекулярная дегидратация</strong> (H<sub>2</sub>SO<sub>4</sub> конц., t &gt; 140 &deg;C): образуется алкен (по правилу Зайцева).</li>
+            <li><strong>Межмолекулярная дегидратация</strong> (H<sub>2</sub>SO<sub>4</sub> конц., t &lt; 140 &deg;C): образуется простой эфир.</li>
+            <li><strong>С галогеноводородами (HCl, HBr):</strong> C<sub>2</sub>H<sub>5</sub>OH + HCl &rarr; C<sub>2</sub>H<sub>5</sub>Cl + H<sub>2</sub>O.</li>
+            <li><strong>Этерификация</strong> (с карбоновыми кислотами, H<sub>2</sub>SO<sub>4</sub> конц., t&deg;): образуется сложный эфир и вода.</li>
+          </ul>
+        </div>
+
+        <div class="p-4 rounded-2xl bg-emerald-50/70 border border-emerald-200/80">
+          <div class="font-bold text-emerald-900 mb-1">4. Качественная реакция (CuO, t&deg;)</div>
+          <p>При взаимодействии с раскалённым чёрным оксидом меди(II) CuO появляется красная медь Cu&darr;:</p>
+          <ul class="list-disc pl-5 mt-1 space-y-0.5">
+            <li>Первичные спирты &rarr; <strong>альдегид</strong> (CH<sub>3</sub>CH<sub>2</sub>OH + CuO &rarr; CH<sub>3</sub>CHO + Cu&darr; + H<sub>2</sub>O).</li>
+            <li>Вторичные спирты &rarr; <strong>кетон</strong>.</li>
+            <li>Третичные спирты в мягких условиях <strong>НЕ окисляются</strong>.</li>
+          </ul>
+        </div>
+
+        <div class="p-4 rounded-2xl bg-surface border border-slate-200">
+          <div class="font-bold text-navy mb-1">5. Получение</div>
+          <ul class="list-disc pl-5 space-y-1">
+            <li><strong>Промышленные:</strong> гидратация алкенов (H<sub>3</sub>PO<sub>4</sub>, t&deg;, p), брожение глюкозы, синтез метанола (CO + 2H<sub>2</sub> &rarr; CH<sub>3</sub>OH).</li>
+            <li><strong>Лабораторные:</strong> гидролиз галогеналканов водным раствором NaOH (t&deg;), восстановление альдегидов и кетонов (H<sub>2</sub>/Ni, t&deg;).</li>
+          </ul>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Безопасное хранилище всех вопросов и карточек в формате JSON -->
+  <script type="application/json" id="data">
+  {
+    "testQuestions": [
+      {
+        "topic": "Строение и общая формула",
+        "question": "Какая общая формула соответствует предельным одноатомным спиртам?",
+        "options": [
+          "C<sub>n</sub>H<sub>2n+1</sub>OH (n &ge; 1)",
+          "C<sub>n</sub>H<sub>2n-1</sub>OH (n &ge; 2)",
+          "C<sub>n</sub>H<sub>2n</sub>(OH)<sub>2</sub> (n &ge; 2)",
+          "C<sub>n</sub>H<sub>2n</sub>O (n &ge; 1)"
+        ],
+        "correctIndex": 0,
+        "explanation": "Предельные одноатомные спирты содержат одну гидроксильную группу –OH, связанную с насыщенным углеводородным радикалом. Их общая формула C<sub>n</sub>H<sub>2n+1</sub>OH (или C<sub>n</sub>H<sub>2n+2</sub>O)."
+      },
+      {
+        "topic": "Гибридизация",
+        "question": "В каком состоянии гибридизации находится атом углерода, непосредственно связанный с группой –OH в молекуле этанола?",
+        "options": [
+          "sp<sup>3</sup>-гибридизация",
+          "sp<sup>2</sup>-гибридизация",
+          "sp-гибридизация",
+          "Не гибридизован"
+        ],
+        "correctIndex": 0,
+        "explanation": "В предельных одноатомных спиртах все атомы углерода, включая атом C при группе –OH, образуют четыре одинарные &sigma;-связи и находятся в состоянии sp<sup>3</sup>-гибридизации."
+      },
+      {
+        "topic": "Классификация спиртов",
+        "question": "К какому типу спиртов относится 2-метилпропанол-2 (трет-бутанол)?",
+        "options": [
+          "К третичным спиртам",
+          "К вторичным спиртам",
+          "К первичным спиртам",
+          "К двухатомным спиртам"
+        ],
+        "correctIndex": 0,
+        "explanation": "У атома углерода, связанного с группой –OH в (CH<sub>3</sub>)<sub>3</sub>C–OH, находятся три углеводородных радикала и ни одного атома водорода. Это третичный спирт."
+      },
+      {
+        "topic": "Номенклатура ИЮПАК",
+        "question": "Выберите правильное название по ИЮПАК для спирта: CH<sub>3</sub>–CH(CH<sub>3</sub>)–CH(OH)–CH<sub>3</sub>.",
+        "options": [
+          "3-метилбутанол-2",
+          "2-метилбутанол-3",
+          "Пентанол-2",
+          "2-этилпропанол-1"
+        ],
+        "correctIndex": 0,
+        "explanation": "Нумерацию главной цепи начинают с конца, к которому ближе старшая функциональная группа –OH. Группа –OH находится у 2-го атома C, метильная группа — у 3-го: 3-метилбутанол-2."
+      },
+      {
+        "topic": "Изомерия спиртов",
+        "question": "С какого числа атомов углерода в молекуле предельных одноатомных спиртов появляется изомерия положения группы –OH?",
+        "options": [
+          "С C<sub>3</sub> (пропанол-1 и пропанол-2)",
+          "С C<sub>2</sub> (этанол)",
+          "С C<sub>4</sub> (бутанол-1 и бутанол-2)",
+          "С C<sub>5</sub> (пентанолы)"
+        ],
+        "correctIndex": 0,
+        "explanation": "У метанола (C<sub>1</sub>) и этанола (C<sub>2</sub>) все возможные положения группы –OH равноценны. Разные изомеры (пропанол-1 и пропанол-2) впервые появляются при n = 3."
+      },
+      {
+        "topic": "Межклассовая изомерия",
+        "question": "Какое вещество является межклассовым изомером пропанола-1 (C<sub>3</sub>H<sub>7</sub>OH)?",
+        "options": [
+          "Метилэтиловый эфир (CH<sub>3</sub>–O–C<sub>2</sub>H<sub>5</sub>)",
+          "Пропаналь (CH<sub>3</sub>–CH<sub>2</sub>–CHO)",
+          "Пропанон (CH<sub>3</sub>–CO–CH<sub>3</sub>)",
+          "Диметиловый эфир (CH<sub>3</sub>–O–CH<sub>3</sub>)"
+        ],
+        "correctIndex": 0,
+        "explanation": "Пропанол-1 имеет формулу C<sub>3</sub>H<sub>8</sub>O. Межклассовый изомер с такой же формулой — простой метилэтиловый эфир CH<sub>3</sub>–O–C<sub>2</sub>H<sub>5</sub>."
+      },
+      {
+        "topic": "Водородные связи",
+        "question": "Чем объясняются аномально высокие температуры кипения спиртов по сравнению с алканами той же молярной массы?",
+        "options": [
+          "Образованием межмолекулярных водородных связей",
+          "Ионным типом кристаллической решётки",
+          "Наличием кратных связей в радикале",
+          "Полной диссоциацией на ионы в жидкой фазе"
+        ],
+        "correctIndex": 0,
+        "explanation": "Из-за сильно полярной связи O–H молекулы спиртов связываются друг с другом межмолекулярными водородными связями, для разрыва которых требуется дополнительная энергия."
+      },
+      {
+        "topic": "Физические свойства",
+        "question": "Как изменяется растворимость предельных одноатомных спиртов в воде при увеличении длины углеводородного радикала (от C<sub>1</sub> к C<sub>10</sub>)?",
+        "options": [
+          "Уменьшается, так как растёт неполярная углеводородная часть",
+          "Увеличивается за счёт усиления водородных связей",
+          "Не изменяется, все спирты неограниченно растворимы в воде",
+          "Сначала падает, затем резко возрастает после C<sub>6</sub>"
+        ],
+        "correctIndex": 0,
+        "explanation": "Низшие спирты (C<sub>1</sub>–C<sub>3</sub>) неограниченно смешиваются с водой. По мере роста гидрофобного углеводородного радикала растворимость резко уменьшается."
+      },
+      {
+        "topic": "Сравнение кислотных свойств",
+        "question": "Расположите вещества в порядке УСИЛЕНИЯ кислотных свойств (от самого слабого к самому сильному):",
+        "options": [
+          "Этанол &lt; Вода &lt; Фенол",
+          "Вода &lt; Этанол &lt; Фенол",
+          "Фенол &lt; Вода &lt; Этанол",
+          "Этанол &lt; Фенол &lt; Вода"
+        ],
+        "correctIndex": 0,
+        "explanation": "Алкильный радикал в этаноле подаёт электронную плотность на кислород и снижает кислотность (слабее воды). Бензольное кольцо в феноле оттягивает электроны — фенол сильнее воды и реагирует со щелочами."
+      },
+      {
+        "topic": "Кислотные свойства (ловушка)",
+        "question": "С каким из перечисленных веществ этанол НЕ взаимодействует в обычных условиях?",
+        "options": [
+          "Водный раствор гидроксида натрия (NaOH)",
+          "Металлический натрий (Na)",
+          "Уксусная кислота (CH<sub>3</sub>COOH) в присутствии H<sub>2</sub>SO<sub>4</sub>",
+          "Оксид меди(II) (CuO) при нагревании"
+        ],
+        "correctIndex": 0,
+        "explanation": "Ловушка ЕГЭ: предельные одноатомные спирты — более слабые кислоты, чем вода, поэтому они НЕ реагируют с водными растворами щелочей (NaOH, KOH)."
+      },
+      {
+        "topic": "Условия дегидратации",
+        "question": "Какое вещество образуется при нагревании этанола с концентрированной H<sub>2</sub>SO<sub>4</sub> при температуре ВЫШЕ 140 &deg;C?",
+        "options": [
+          "Этен (этилен)",
+          "Диэтиловый эфир",
+          "Этаналь",
+          "Уксусная кислота"
+        ],
+        "correctIndex": 0,
+        "explanation": "При t &gt; 140 &deg;C идёт внутримолекулярная дегидратация этанола с образованием алкена — этена (CH<sub>2</sub>=CH<sub>2</sub>) и воды."
+      },
+      {
+        "topic": "Межмолекулярная дегидратация",
+        "question": "Какой продукт образуется при нагревании избытка этанола с концентрированной H<sub>2</sub>SO<sub>4</sub> при температуре НИЖЕ 140 &deg;C?",
+        "options": [
+          "Диэтиловый эфир",
+          "Этилен",
+          "Этилацетат",
+          "Этаналь"
+        ],
+        "correctIndex": 0,
+        "explanation": "При более мягком нагревании (t &lt; 140 &deg;C) происходит межмолекулярная дегидратация двух молекул этанола с образованием простого диэтилового эфира."
+      },
+      {
+        "topic": "Правило Зайцева",
+        "question": "Какой главный органический продукт образуется при внутримолекулярной дегидратации бутанола-2 (H<sub>2</sub>SO<sub>4</sub> конц., t &gt; 140 &deg;C)?",
+        "options": [
+          "Бутен-2",
+          "Бутен-1",
+          "Бутадиен-1,3",
+          "Дибутиловый эфир"
+        ],
+        "correctIndex": 0,
+        "explanation": "По правилу Зайцева водород преимущественно отщепляется от наименее гидрогенизированного соседнего атома C (от –CH<sub>2</sub>–), поэтому образуется бутен-2."
+      },
+      {
+        "topic": "Замещение группы –OH",
+        "question": "Какой продукт образуется при взаимодействии этанола с пентахлоридом фосфора (PCl<sub>5</sub>)?",
+        "options": [
+          "Хлорэтан (C<sub>2</sub>H<sub>5</sub>Cl), POCl<sub>3</sub> и HCl",
+          "1,2-дихлорэтан и H<sub>2</sub>O",
+          "Этилат фосфора и H<sub>2</sub>",
+          "Этаналь и PCl<sub>3</sub>"
+        ],
+        "correctIndex": 0,
+        "explanation": "Реакция с PCl<sub>5</sub> используется для замещения группы –OH на хлор: C<sub>2</sub>H<sub>5</sub>OH + PCl<sub>5</sub> &rarr; C<sub>2</sub>H<sub>5</sub>Cl + POCl<sub>3</sub> + HCl&uarr;."
+      },
+      {
+        "topic": "Окисление третичных спиртов",
+        "question": "Какой спирт НЕ вступает в реакцию мягкого окисления с оксидом меди(II) CuO при нагревании?",
+        "options": [
+          "2-метилпропанол-2 (трет-бутанол)",
+          "2-метилпропанол-1",
+          "Бутанол-2",
+          "Пропанол-1"
+        ],
+        "correctIndex": 0,
+        "explanation": "2-метилпропанол-2 — третичный спирт. У атома углерода при группе –OH нет атомов водорода, поэтому мягкое окисление CuO не протекает."
+      },
+      {
+        "topic": "Жёсткое окисление спиртов",
+        "question": "Какой продукт образуется при действии избытка подкисленного раствора дихромата калия (K<sub>2</sub>Cr<sub>2</sub>O<sub>7</sub> + H<sub>2</sub>SO<sub>4</sub>) на пропанол-1 при нагревании?",
+        "options": [
+          "Пропановая кислота (CH<sub>3</sub>–CH<sub>2</sub>–COOH)",
+          "Пропанон (ацетон)",
+          "Пропен",
+          "Этилформиат"
+        ],
+        "correctIndex": 0,
+        "explanation": "Первичные спирты в кислой среде при избытке сильного окислителя (KMnO<sub>4</sub> или K<sub>2</sub>Cr<sub>2</sub>O<sub>7</sub>) окисляются до соответствующих карбоновых кислот."
+      },
+      {
+        "topic": "Качественная реакция на спирты",
+        "question": "Что наблюдается при опускании раскалённой медной проволоки (покрытой чёрным CuO) в этанол?",
+        "options": [
+          "Появляется красный налёт меди и характерный запах этаналя",
+          "Выпадает белый творожистый осадок",
+          "Выделяется бурый газ с резким запахом",
+          "Раствор окрашивается в ярко-фиолетовый цвет"
+        ],
+        "correctIndex": 0,
+        "explanation": "Это качественная реакция на первичные и вторичные спирты: чёрный CuO восстанавливается до красной меди Cu&darr;, а этанол окисляется до этаналя."
+      },
+      {
+        "topic": "Правило Марковникова",
+        "question": "Какой спирт преимущественно образуется при кислотной гидратации пропена (CH<sub>3</sub>–CH=CH<sub>2</sub> + H<sub>2</sub>O)?",
+        "options": [
+          "Пропанол-2",
+          "Пропанол-1",
+          "Пропандиол-1,2",
+          "Аллиловый спирт"
+        ],
+        "correctIndex": 0,
+        "explanation": "По правилу Марковникова водород присоединяется к наиболее гидрогенизированному атому C (=CH<sub>2</sub>), а группа –OH — к центральному (=CH–). Образуется пропанол-2."
+      },
+      {
+        "topic": "Этерификация и катализатор",
+        "question": "Какую роль играет концентрированная серная кислота (H<sub>2</sub>SO<sub>4</sub>) в реакции этерификации между уксусной кислотой и этанолом?",
+        "options": [
+          "Катализатор и водоотнимающее средство, смещающее равновесие вправо",
+          "Окислитель, превращающий спирт в альдегид",
+          "Восстановитель, защищающий сложный эфир",
+          "Основание, нейтрализующее уксусную кислоту"
+        ],
+        "correctIndex": 0,
+        "explanation": "H<sub>2</sub>SO<sub>4</sub> (конц.) катализирует обратимую реакцию этерификации и связывает образующуюся воду, смещая равновесие в сторону сложного эфира."
+      },
+      {
+        "topic": "Промышленное получение",
+        "question": "Какой способ является промышленным методом получения метанола (CH<sub>3</sub>OH)?",
+        "options": [
+          "Синтез из синтез-газа: CO + 2H<sub>2</sub> (кат., t&deg;, p)",
+          "Спиртовое брожение глюкозы",
+          "Гидратация метана",
+          "Внутримолекулярная дегидратация этанола"
+        ],
+        "correctIndex": 0,
+        "explanation": "В промышленности метанол получают из синтез-газа (смесь CO и H<sub>2</sub>) при повышенных температуре и давлении на катализаторе."
+      }
+    ],
+    "conditionCards": [
+      {
+        "topic": "Реакция с активным металлом",
+        "reaction": "2 CH<sub>3</sub>–CH<sub>2</sub>–OH + 2 Na",
+        "condition": "комн. t&deg;",
+        "hint": "Кислотные свойства спиртов",
+        "options": [
+          "2 C<sub>2</sub>H<sub>5</sub>ONa + H<sub>2</sub>&uarr; (этилат натрия и водород)",
+          "C<sub>2</sub>H<sub>5</sub>Na + NaOH (этилнатрий и щёлочь)",
+          "CH<sub>3</sub>–CHO + NaOH (этаналь и щёлочь)",
+          "Реакция не идёт"
+        ],
+        "correctIndex": 0,
+        "explanation": "Одноатомные спирты реагируют с активными металлами (Na, K) с замещением атома водорода в группе –OH и выделением H<sub>2</sub>&uarr;."
+      },
+      {
+        "topic": "Взаимодействие со щёлочью (ловушка)",
+        "reaction": "CH<sub>3</sub>–CH<sub>2</sub>–OH + NaOH",
+        "condition": "водный раствор",
+        "hint": "Сравнение кислотности спирта и воды",
+        "options": [
+          "Реакция не идёт",
+          "C<sub>2</sub>H<sub>5</sub>ONa + H<sub>2</sub>O (этилат натрия)",
+          "CH<sub>2</sub>=CH<sub>2</sub> + NaOH + H<sub>2</sub>O",
+          "CH<sub>3</sub>–COONa + H<sub>2</sub>&uarr;"
+        ],
+        "correctIndex": 0,
+        "explanation": "Подвох ЕГЭ! Предельные одноатомные спирты слабее воды по кислотным свойствам, поэтому они НЕ реагируют с водными растворами щелочей."
+      },
+      {
+        "topic": "Дегидратация этанола (t > 140 °C)",
+        "reaction": "CH<sub>3</sub>–CH<sub>2</sub>–OH",
+        "condition": "H<sub>2</sub>SO<sub>4</sub> (конц.), t &gt; 140 &deg;C",
+        "hint": "Внутримолекулярная дегидратация",
+        "options": [
+          "CH<sub>2</sub>=CH<sub>2</sub> + H<sub>2</sub>O (этилен)",
+          "CH<sub>3</sub>CH<sub>2</sub>–O–CH<sub>2</sub>CH<sub>3</sub> + H<sub>2</sub>O (диэтиловый эфир)",
+          "CH<sub>3</sub>–CHO + H<sub>2</sub> (этаналь)",
+          "CH<sub>3</sub>–COOH + H<sub>2</sub>O (уксусная кислота)"
+        ],
+        "correctIndex": 0,
+        "explanation": "При высокой температуре (&gt; 140 &deg;C) от одной молекулы спирта отщепляется вода — образуется алкен (этилен)."
+      },
+      {
+        "topic": "Дегидратация этанола (t < 140 °C)",
+        "reaction": "2 CH<sub>3</sub>–CH<sub>2</sub>–OH",
+        "condition": "H<sub>2</sub>SO<sub>4</sub> (конц.), t &lt; 140 &deg;C",
+        "hint": "Межмолекулярная дегидратация",
+        "options": [
+          "CH<sub>3</sub>CH<sub>2</sub>–O–CH<sub>2</sub>CH<sub>3</sub> + H<sub>2</sub>O (диэтиловый эфир)",
+          "CH<sub>2</sub>=CH<sub>2</sub> + H<sub>2</sub>O (этилен)",
+          "CH<sub>3</sub>–COOH + H<sub>2</sub>O (уксусная кислота)",
+          "CH<sub>3</sub>–CHO + H<sub>2</sub>O (этаналь)"
+        ],
+        "correctIndex": 0,
+        "explanation": "При более низкой температуре (&lt; 140 &deg;C) вода отщепляется от двух молекул спирта — получается простой диэтиловый эфир."
+      },
+      {
+        "topic": "Дегидратация пропанола-2",
+        "reaction": "CH<sub>3</sub>–CH(OH)–CH<sub>3</sub>",
+        "condition": "H<sub>2</sub>SO<sub>4</sub> (конц.), t &gt; 140 &deg;C",
+        "hint": "Внутримолекулярная дегидратация",
+        "options": [
+          "CH<sub>3</sub>–CH=CH<sub>2</sub> + H<sub>2</sub>O (пропен)",
+          "CH<sub>3</sub>–CH<sub>2</sub>–CHO + H<sub>2</sub> (пропаналь)",
+          "CH<sub>3</sub>–CO–CH<sub>3</sub> + H<sub>2</sub> (ацетон)",
+          "CH<sub>2</sub>=CH<sub>2</sub> + CH<sub>3</sub>OH"
+        ],
+        "correctIndex": 0,
+        "explanation": "При нагревании пропанола-2 с конц. H<sub>2</sub>SO<sub>4</sub> выше 140 &deg;C отщепляется вода и образуется алкен — пропен."
+      },
+      {
+        "topic": "Дегидратация бутанола-2 (правило Зайцева)",
+        "reaction": "CH<sub>3</sub>–CH(OH)–CH<sub>2</sub>–CH<sub>3</sub>",
+        "condition": "H<sub>2</sub>SO<sub>4</sub> (конц.), t &gt; 140 &deg;C",
+        "hint": "Вспомните правило Зайцева",
+        "options": [
+          "CH<sub>3</sub>–CH=CH–CH<sub>3</sub> + H<sub>2</sub>O (бутен-2)",
+          "CH<sub>2</sub>=CH–CH<sub>2</sub>–CH<sub>3</sub> + H<sub>2</sub>O (бутен-1)",
+          "CH<sub>2</sub>=CH–CH=CH<sub>2</sub> + 2H<sub>2</sub>O (бутадиен-1,3)",
+          "CH<sub>3</sub>–CO–CH<sub>2</sub>–CH<sub>3</sub> + H<sub>2</sub> (бутанон)"
+        ],
+        "correctIndex": 0,
+        "explanation": "По правилу Зайцева водород преимущественно отщепляется от менее гидрогенизированного соседнего атома C (от –CH<sub>2</sub>–) — образуется бутен-2."
+      },
+      {
+        "topic": "Замещение –OH на хлор",
+        "reaction": "CH<sub>3</sub>–CH<sub>2</sub>–OH + HCl",
+        "condition": "ZnCl<sub>2</sub>, t&deg;",
+        "hint": "Реакция с галогеноводородом",
+        "options": [
+          "CH<sub>3</sub>–CH<sub>2</sub>–Cl + H<sub>2</sub>O (хлорэтан)",
+          "CH<sub>2</sub>=CH<sub>2</sub> + HCl + H<sub>2</sub>O (этилен)",
+          "CH<sub>3</sub>–CHCl<sub>2</sub> + H<sub>2</sub>O (1,1-дихлорэтан)",
+          "CH<sub>3</sub>–CH<sub>2</sub>–OCl + H<sub>2</sub>"
+        ],
+        "correctIndex": 0,
+        "explanation": "При нагревании с HCl в присутствии ZnCl<sub>2</sub> группа –OH замещается на атом хлора с образованием хлорэтана."
+      },
+      {
+        "topic": "Замещение –OH на бром",
+        "reaction": "CH<sub>3</sub>–CH<sub>2</sub>–OH + HBr",
+        "condition": "t&deg;",
+        "hint": "Получение бромпроизводного",
+        "options": [
+          "CH<sub>3</sub>–CH<sub>2</sub>–Br + H<sub>2</sub>O (бромэтан)",
+          "CH<sub>2</sub>Br–CH<sub>2</sub>Br + H<sub>2</sub> (1,2-дибромэтан)",
+          "CH<sub>3</sub>–CHO + HBr (этаналь)",
+          "Реакция не идёт"
+        ],
+        "correctIndex": 0,
+        "explanation": "Спирты взаимодействуют с бромоводородом при нагревании с образованием галогеналкана (бромэтана) и воды."
+      },
+      {
+        "topic": "Этерификация",
+        "reaction": "CH<sub>3</sub>–CH<sub>2</sub>–OH + CH<sub>3</sub>–COOH",
+        "condition": "H<sub>2</sub>SO<sub>4</sub> (конц.), t&deg;",
+        "hint": "Спирт + карбоновая кислота",
+        "options": [
+          "CH<sub>3</sub>–COO–C<sub>2</sub>H<sub>5</sub> + H<sub>2</sub>O (этилацетат)",
+          "CH<sub>3</sub>CH<sub>2</sub>–O–CH<sub>2</sub>CH<sub>3</sub> + H<sub>2</sub>O (диэтиловый эфир)",
+          "CH<sub>3</sub>–CO–CH<sub>2</sub>–CH<sub>3</sub> + H<sub>2</sub>O (бутанон)",
+          "CH<sub>3</sub>–CH<sub>2</sub>–COO–CH<sub>3</sub> + H<sub>2</sub>O (метилпропионат)"
+        ],
+        "correctIndex": 0,
+        "explanation": "Обратимая реакция этерификации между уксусной кислотой и этанолом даёт сложный эфир этилацетат и воду."
+      },
+      {
+        "topic": "Мягкое окисление этанола",
+        "reaction": "CH<sub>3</sub>–CH<sub>2</sub>–OH + CuO",
+        "condition": "нагревание (t&deg;)",
+        "hint": "Качественная реакция на спирты",
+        "options": [
+          "CH<sub>3</sub>–CHO + Cu&darr; + H<sub>2</sub>O (этаналь)",
+          "CH<sub>3</sub>–COOH + Cu&darr; + H<sub>2</sub>O (уксусная кислота)",
+          "CH<sub>3</sub>–CO–CH<sub>3</sub> + Cu&darr; + H<sub>2</sub>O (ацетон)",
+          "CH<sub>2</sub>=CH<sub>2</sub> + Cu(OH)<sub>2</sub>"
+        ],
+        "correctIndex": 0,
+        "explanation": "Оксид меди(II) мягко окисляет первичный спирт (этанол) до альдегида (этаналя), сам восстанавливаясь до красной меди Cu&darr;."
+      },
+      {
+        "topic": "Окисление пропанола-2",
+        "reaction": "CH<sub>3</sub>–CH(OH)–CH<sub>3</sub> + CuO",
+        "condition": "нагревание (t&deg;)",
+        "hint": "Вторичный спирт",
+        "options": [
+          "CH<sub>3</sub>–CO–CH<sub>3</sub> + Cu&darr; + H<sub>2</sub>O (пропанон / ацетон)",
+          "CH<sub>3</sub>–CH<sub>2</sub>–CHO + Cu&darr; + H<sub>2</sub>O (пропаналь)",
+          "CH<sub>3</sub>–CH<sub>2</sub>–COOH + Cu&darr; + H<sub>2</sub>O (пропановая кислота)",
+          "Реакция не идёт"
+        ],
+        "correctIndex": 0,
+        "explanation": "Пропанол-2 — вторичный спирт, поэтому при окислении CuO он превращается в кетон — пропанон (ацетон)."
+      },
+      {
+        "topic": "Окисление третичного спирта (ловушка)",
+        "reaction": "(CH<sub>3</sub>)<sub>3</sub>C–OH + CuO",
+        "condition": "нагревание (t&deg;)",
+        "hint": "2-метилпропанол-2 (трет-бутанол)",
+        "options": [
+          "Реакция не идёт",
+          "(CH<sub>3</sub>)<sub>2</sub>CH–CHO + Cu&darr; + H<sub>2</sub>O",
+          "CH<sub>3</sub>–CO–CH<sub>2</sub>–CH<sub>3</sub> + Cu&darr; + H<sub>2</sub>O",
+          "(CH<sub>3</sub>)<sub>2</sub>CH–COOH + Cu&darr; + H<sub>2</sub>O"
+        ],
+        "correctIndex": 0,
+        "explanation": "Третичные спирты устойчивы к мягкому окислению (CuO, t&deg;), так как у атома C при группе –OH нет атомов водорода."
+      },
+      {
+        "topic": "Жёсткое окисление этанола",
+        "reaction": "CH<sub>3</sub>–CH<sub>2</sub>–OH + KMnO<sub>4</sub>",
+        "condition": "H<sub>2</sub>SO<sub>4</sub> (кислая среда), t&deg;",
+        "hint": "Сильный окислитель",
+        "options": [
+          "CH<sub>3</sub>–COOH + MnSO<sub>4</sub> + K<sub>2</sub>SO<sub>4</sub> + H<sub>2</sub>O",
+          "CH<sub>3</sub>–CHO + MnO<sub>2</sub>&darr; + KOH",
+          "CH<sub>3</sub>CH<sub>2</sub>–O–CH<sub>2</sub>CH<sub>3</sub> + K<sub>2</sub>SO<sub>4</sub>",
+          "CH<sub>2</sub>=CH<sub>2</sub> + K<sub>2</sub>SO<sub>4</sub> + H<sub>2</sub>O"
+        ],
+        "correctIndex": 0,
+        "explanation": "В кислой среде перманганат калия окисляет первичный спирт (этанол) до карбоновой кислоты (уксусной)."
+      },
+      {
+        "topic": "Окисление пропанола-1 дихроматом",
+        "reaction": "CH<sub>3</sub>–CH<sub>2</sub>–CH<sub>2</sub>–OH + K<sub>2</sub>Cr<sub>2</sub>O<sub>7</sub>",
+        "condition": "H<sub>2</sub>SO<sub>4</sub> (кислая среда), t&deg;",
+        "hint": "Первичный спирт + сильный окислитель",
+        "options": [
+          "CH<sub>3</sub>–CH<sub>2</sub>–COOH + Cr<sub>2</sub>(SO<sub>4</sub>)<sub>3</sub> + K<sub>2</sub>SO<sub>4</sub> + H<sub>2</sub>O",
+          "CH<sub>3</sub>–CO–CH<sub>3</sub> + Cr<sub>2</sub>O<sub>3</sub> + H<sub>2</sub>O",
+          "CH<sub>3</sub>–CH=CH<sub>2</sub> + Cr<sub>2</sub>(SO<sub>4</sub>)<sub>3</sub>",
+          "CH<sub>3</sub>–CH<sub>2</sub>–O–CH<sub>3</sub> + H<sub>2</sub>O"
+        ],
+        "correctIndex": 0,
+        "explanation": "При избытке дихромата калия в кислой среде пропанол-1 окисляется сначала до пропаналя, а затем до пропановой кислоты."
+      },
+      {
+        "topic": "Гидратация этена (промышл.)",
+        "reaction": "CH<sub>2</sub>=CH<sub>2</sub> + H<sub>2</sub>O",
+        "condition": "H<sub>3</sub>PO<sub>4</sub>, t&deg;, p",
+        "hint": "Присоединение воды к алкену",
+        "options": [
+          "CH<sub>3</sub>–CH<sub>2</sub>–OH (этанол)",
+          "CH<sub>3</sub>–CHO (этаналь)",
+          "HO–CH<sub>2</sub>–CH<sub>2</sub>–OH (этиленгликоль)",
+          "CH<sub>3</sub>–O–CH<sub>3</sub> (диметиловый эфир)"
+        ],
+        "correctIndex": 0,
+        "explanation": "Прямая каталитическая гидратация этилена (этена) — основной промышленный способ получения этанола."
+      },
+      {
+        "topic": "Гидратация пропена (правило Марковникова)",
+        "reaction": "CH<sub>3</sub>–CH=CH<sub>2</sub> + H<sub>2</sub>O",
+        "condition": "H<sup>+</sup>, t&deg;",
+        "hint": "Присоединение по правилу Марковникова",
+        "options": [
+          "CH<sub>3</sub>–CH(OH)–CH<sub>3</sub> (пропанол-2)",
+          "CH<sub>3</sub>–CH<sub>2</sub>–CH<sub>2</sub>–OH (пропанол-1)",
+          "CH<sub>3</sub>–CO–CH<sub>3</sub> (пропанон)",
+          "CH<sub>3</sub>–CH(OH)–CH<sub>2</sub>(OH) (пропандиол-1,2)"
+        ],
+        "correctIndex": 0,
+        "explanation": "По правилу Марковникова водород идёт к =CH<sub>2</sub>, а –OH — к центральному атому C (=CH–). Образуется пропанол-2."
+      },
+      {
+        "topic": "Щелочной гидролиз галогеналкана",
+        "reaction": "CH<sub>3</sub>–CH<sub>2</sub>–Cl + NaOH",
+        "condition": "водный раствор, t&deg;",
+        "hint": "Не путайте со спиртовым раствором!",
+        "options": [
+          "CH<sub>3</sub>–CH<sub>2</sub>–OH + NaCl (этанол)",
+          "CH<sub>2</sub>=CH<sub>2</sub> + NaCl + H<sub>2</sub>O (этилен)",
+          "CH<sub>3</sub>–CHO + NaCl + H<sub>2</sub>O (этаналь)",
+          "CH<sub>3</sub>–O–CH<sub>3</sub> + NaCl (диметиловый эфир)"
+        ],
+        "correctIndex": 0,
+        "explanation": "Водный раствор щёлочи замещает атом галогена на группу –OH, давая спирт (этанол). Спиртовой раствор привёл бы к образованию алкена."
+      },
+      {
+        "topic": "Восстановление альдегида",
+        "reaction": "CH<sub>3</sub>–CHO + H<sub>2</sub>",
+        "condition": "Ni, t&deg;",
+        "hint": "Гидрирование карбонильной группы",
+        "options": [
+          "CH<sub>3</sub>–CH<sub>2</sub>–OH (этанол)",
+          "CH<sub>3</sub>–CH<sub>3</sub> + H<sub>2</sub>O (этан)",
+          "CH<sub>3</sub>–COOH (уксусная кислота)",
+          "CH<sub>2</sub>=CH–OH (виниловый спирт)"
+        ],
+        "correctIndex": 0,
+        "explanation": "При каталитическом гидрировании альдегидов (H<sub>2</sub>/Ni, t&deg;) образуются первичные спирты: этаналь превращается в этанол."
+      },
+      {
+        "topic": "Восстановление кетона",
+        "reaction": "CH<sub>3</sub>–CO–CH<sub>3</sub> + H<sub>2</sub>",
+        "condition": "Ni, t&deg;",
+        "hint": "Гидрирование пропанона",
+        "options": [
+          "CH<sub>3</sub>–CH(OH)–CH<sub>3</sub> (пропанол-2)",
+          "CH<sub>3</sub>–CH<sub>2</sub>–CH<sub>2</sub>–OH (пропанол-1)",
+          "CH<sub>3</sub>–CH<sub>2</sub>–CHO (пропаналь)",
+          "CH<sub>3</sub>–CH<sub>2</sub>–CH<sub>3</sub> (пропан)"
+        ],
+        "correctIndex": 0,
+        "explanation": "Каталитическое гидрирование кетонов (пропанона) приводит к образованию вторичных спиртов (пропанола-2)."
+      },
+      {
+        "topic": "Синтез метанола (промышл.)",
+        "reaction": "CO + 2 H<sub>2</sub>",
+        "condition": "кат. (ZnO/CuO), t&deg;, p",
+        "hint": "Реакция из синтез-газа",
+        "options": [
+          "CH<sub>3</sub>–OH (метанол)",
+          "HCHO (метаналь)",
+          "HCOOH (муравьиная кислота)",
+          "CH<sub>4</sub> + H<sub>2</sub>O (метан и вода)"
+        ],
+        "correctIndex": 0,
+        "explanation": "В промышленности метанол получают из синтез-газа (смесь CO и H<sub>2</sub>) при повышенных температуре и давлении на катализаторе."
+      }
+    ]
+  }
+  </script>
+
+  <!-- Логика приложения -->
+  <script>
+    (function () {
+      const workspace = document.getElementById('workspace');
+      const statusBar = document.getElementById('statusBar');
+      const progressText = document.getElementById('progressText');
+      const scoreText = document.getElementById('scoreText');
+      const progressBar = document.getElementById('progressBar');
+      const modeTestBtn = document.getElementById('modeTestBtn');
+      const modeConditionsBtn = document.getElementById('modeConditionsBtn');
+      const shuffleBtn = document.getElementById('shuffleBtn');
+      const resetBtn = document.getElementById('resetBtn');
+      const theoryModal = document.getElementById('theoryModal');
+      const openTheoryBtn = document.getElementById('openTheoryBtn');
+      const closeTheoryBtn = document.getElementById('closeTheoryBtn');
+
+      // Безопасная загрузка данных из JSON
+      let appData = { testQuestions: [], conditionCards: [] };
+      try {
+        const raw = document.getElementById('data').textContent;
+        appData = JSON.parse(raw);
+      } catch (err) {
+        workspace.innerHTML =
+          '<div class="bg-rose-50 border border-rose-200 text-rose-800 rounded-2xl p-6 text-center">' +
+          '<h2 class="font-bold text-lg mb-2">Ошибка загрузки данных тренажёра</h2>' +
+          '<p class="text-sm">Не удалось прочитать JSON с вопросами. Проверьте целостность файла.</p>' +
+          '</div>';
+        return;
+      }
+
+      // Состояние
+      let currentMode = 'test'; // 'test' | 'conditions'
+      let activeTestList = appData.testQuestions.slice();
+      let activeCondList = appData.conditionCards.slice();
+      let currentIndex = 0;
+      let score = 0;
+      let isAnswered = false;
+      let selectedIndex = null;
+      let wrongTopics = [];
+
+      // Перемешивание Фишера — Йетса
+      function shuffleArray(arr) {
+        const copy = arr.slice();
+        for (let i = copy.length - 1; i > 0; i--) {
+          const j = Math.floor(Math.random() * (i + 1));
+          const temp = copy[i];
+          copy[i] = copy[j];
+          copy[j] = temp;
+        }
+        return copy;
+      }
+
+      // Переключение режима
+      function setMode(mode) {
+        currentMode = mode;
+        currentIndex = 0;
+        score = 0;
+        isAnswered = false;
+        selectedIndex = null;
+        wrongTopics = [];
+
+        if (mode === 'test') {
+          modeTestBtn.className = 'py-2.5 px-3 rounded-xl text-sm font-bold transition-all bg-white text-navy shadow-sm';
+          modeConditionsBtn.className = 'py-2.5 px-3 rounded-xl text-sm font-semibold transition-all text-slate-600 hover:text-navy';
+        } else {
+          modeConditionsBtn.className = 'py-2.5 px-3 rounded-xl text-sm font-bold transition-all bg-white text-navy shadow-sm';
+          modeTestBtn.className = 'py-2.5 px-3 rounded-xl text-sm font-semibold transition-all text-slate-600 hover:text-navy';
+        }
+        statusBar.classList.remove('hidden');
+        render();
+      }
+
+      function getCurrentList() {
+        return currentMode === 'test' ? activeTestList : activeCondList;
+      }
+
+      function updateStatus(total) {
+        const displayNum = Math.min(currentIndex + 1, total);
+        progressText.textContent = currentMode === 'test'
+          ? 'Вопрос ' + displayNum + ' из ' + total
+          : 'Карточка ' + displayNum + ' из ' + total;
+        scoreText.textContent = 'Верно: ' + score;
+        const pct = isAnswered
+          ? Math.round(((currentIndex + 1) / total) * 100)
+          : Math.round((currentIndex / total) * 100);
+        progressBar.style.width = Math.max(pct, 5) + '%';
+      }
+
+      function render() {
+        const list = getCurrentList();
+        if (currentIndex >= list.length) {
+          renderSummary(list.length);
+          return;
+        }
+        statusBar.classList.remove('hidden');
+        updateStatus(list.length);
+        renderCard(list[currentIndex], list.length);
+      }
+
+      function renderCard(item, total) {
+        const isCond = currentMode === 'conditions';
+        const letters = ['А', 'Б', 'В', 'Г'];
+
+        let headerHtml = '';
+        if (isCond) {
+          headerHtml =
+            '<div class="bg-surface border border-slate-200 rounded-2xl p-4 sm:p-5 mb-5 text-center">' +
+              '<div class="text-xs font-semibold text-slate-500 uppercase tracking-wider mb-1">' + item.hint + '</div>' +
+              '<div class="text-lg sm:text-xl font-extrabold text-navy tracking-wide">' + item.reaction + '</div>' +
+              '<div class="inline-flex items-center gap-1.5 mt-2 px-3 py-1 rounded-full bg-white border border-blue-200 text-navy-light text-xs font-bold">' +
+                '<span>&rarr;</span><span>Условия: ' + item.condition + '</span>' +
+              '</div>' +
+            '</div>';
+        } else {
+          headerHtml =
+            '<h2 class="text-lg sm:text-xl font-bold text-slate-800 leading-snug mb-5">' + item.question + '</h2>';
+        }
+
+        let optionsHtml = '<div class="space-y-2.5">';
+        for (let i = 0; i < item.options.length; i++) {
+          let btnClass = 'bg-white border-slate-200 text-slate-700 hover:border-navy-light hover:bg-navy-soft/40';
+          let badgeClass = 'bg-slate-100 text-slate-600';
+
+          if (isAnswered) {
+            if (i === item.correctIndex) {
+              btnClass = 'bg-emerald-50 border-emerald-400 text-emerald-900 font-semibold';
+              badgeClass = 'bg-emerald-500 text-white';
+            } else if (i === selectedIndex) {
+              btnClass = 'bg-rose-50 border-rose-300 text-rose-900';
+              badgeClass = 'bg-rose-500 text-white';
+            } else {
+              btnClass = 'bg-slate-50 border-slate-200 text-slate-400 opacity-75';
+            }
+          }
+
+          optionsHtml +=
+            '<button type="button" data-idx="' + i + '" ' + (isAnswered ? 'disabled' : '') + ' ' +
+              'class="option-btn w-full text-left flex items-start gap-3 p-3.5 sm:p-4 rounded-2xl border transition-all ' + btnClass + '">' +
+              '<span class="shrink-0 w-7 h-7 rounded-lg flex items-center justify-center text-xs font-bold ' + badgeClass + '">' + letters[i] + '</span>' +
+              '<span class="text-sm sm:text-base leading-snug pt-0.5">' + item.options[i] + '</span>' +
+            '</button>';
+        }
+        optionsHtml += '</div>';
+
+        let feedbackHtml = '';
+        if (isAnswered) {
+          const isCorrect = selectedIndex === item.correctIndex;
+          const boxColor = isCorrect
+            ? 'bg-emerald-50 border-emerald-200 text-emerald-900'
+            : 'bg-rose-50 border-rose-200 text-rose-900';
+          const titleText = isCorrect ? 'Верно!' : 'Неверно — обратите внимание на разбор';
+          const nextLabel = (currentIndex + 1 === total)
+            ? 'Посмотреть итоги'
+            : (isCond ? 'Следующая реакция →' : 'Следующий вопрос →');
+
+          feedbackHtml =
+            '<div class="mt-5 p-4 rounded-2xl border fade-in ' + boxColor + '">' +
+              '<div class="font-bold text-sm mb-1">' + titleText + '</div>' +
+              '<p class="text-sm leading-relaxed">' + item.explanation + '</p>' +
+            '</div>' +
+            '<div class="mt-5 flex justify-end">' +
+              '<button id="nextBtn" type="button" ' +
+                'class="w-full sm:w-auto px-6 py-3 rounded-xl bg-navy text-white font-bold text-sm hover:bg-navy-light transition-colors shadow-sm">' +
+                nextLabel +
+              '</button>' +
+            '</div>';
+        }
+
+        workspace.innerHTML =
+          '<div class="bg-white rounded-3xl border border-slate-200/80 shadow-sm p-5 sm:p-6 fade-in">' +
+            '<div class="flex items-center justify-between gap-2 mb-3">' +
+              '<span class="inline-block px-3 py-1 rounded-full bg-navy-soft text-navy text-xs font-bold">' + item.topic + '</span>' +
+            '</div>' +
+            headerHtml +
+            optionsHtml +
+            feedbackHtml +
+          '</div>';
+
+        if (!isAnswered) {
+          const btns = workspace.querySelectorAll('.option-btn');
+          btns.forEach(function (btn) {
+            btn.addEventListener('click', function () {
+              const idx = Number(btn.getAttribute('data-idx'));
+              selectedIndex = idx;
+              isAnswered = true;
+              if (idx === item.correctIndex) {
+                score++;
+              } else {
+                wrongTopics.push(item.topic);
+              }
+              updateStatus(total);
+              renderCard(item, total);
+            });
+          });
+        } else {
+          const nextBtn = document.getElementById('nextBtn');
+          if (nextBtn) {
+            nextBtn.addEventListener('click', function () {
+              currentIndex++;
+              isAnswered = false;
+              selectedIndex = null;
+              render();
+            });
+          }
+        }
+      }
+
+      function renderSummary(total) {
+        statusBar.classList.add('hidden');
+        const percent = Math.round((score / total) * 100);
+        const uniqueWrong = [];
+        wrongTopics.forEach(function (t) {
+          if (uniqueWrong.indexOf(t) === -1) uniqueWrong.push(t);
+        });
+
+        let comment = 'Отличный результат! Вы уверенно знаете тему.';
+        if (percent < 50) {
+          comment = 'Хорошая разминка! Откройте «Краткую теорию» и пройдите режим ещё раз.';
+        } else if (percent < 80) {
+          comment = 'Неплохо! Повторите темы из списка ниже, чтобы довести результат до максимума.';
+        }
+
+        let topicsHtml = '';
+        if (uniqueWrong.length > 0) {
+          topicsHtml =
+            '<div class="text-left bg-surface border border-slate-200 rounded-2xl p-4 mt-5">' +
+              '<div class="text-sm font-bold text-navy mb-2">Темы для повторения:</div>' +
+              '<ul class="list-disc pl-5 text-sm text-slate-700 space-y-1">' +
+                uniqueWrong.map(function (t) { return '<li>' + t + '</li>'; }).join('') +
+              '</ul>' +
+            '</div>';
+        }
+
+        workspace.innerHTML =
+          '<div class="bg-white rounded-3xl border border-slate-200/80 shadow-sm p-6 sm:p-8 text-center fade-in">' +
+            '<div class="inline-flex items-center justify-center w-16 h-16 rounded-full bg-navy-soft text-navy text-2xl font-extrabold mb-3">' +
+              percent + '%' +
+            '</div>' +
+            '<h2 class="text-2xl font-extrabold text-navy mb-1">Тренировка завершена!</h2>' +
+            '<p class="text-slate-600 text-sm sm:text-base mb-1">Верных ответов: <strong>' + score + ' из ' + total + '</strong></p>' +
+            '<p class="text-slate-500 text-sm">' + comment + '</p>' +
+            topicsHtml +
+            '<div class="flex flex-col sm:flex-row justify-center gap-3 mt-6">' +
+              '<button id="retryBtn" type="button" class="px-6 py-3 rounded-xl bg-navy text-white font-bold text-sm hover:bg-navy-light transition-colors shadow-sm">Пройти ещё раз</button>' +
+              '<button id="switchOtherBtn" type="button" class="px-6 py-3 rounded-xl bg-navy-soft text-navy font-bold text-sm hover:bg-blue-100 transition-colors">' +
+                (currentMode === 'test' ? 'Перейти к реакциям' : 'Перейти к тесту ЕГЭ') +
+              '</button>' +
+            '</div>' +
+          '</div>';
+
+        document.getElementById('retryBtn').addEventListener('click', function () {
+          currentIndex = 0;
+          score = 0;
+          isAnswered = false;
+          selectedIndex = null;
+          wrongTopics = [];
+          render();
+        });
+
+        document.getElementById('switchOtherBtn').addEventListener('click', function () {
+          setMode(currentMode === 'test' ? 'conditions' : 'test');
+        });
+      }
+
+      // Обработчики кнопок верхней панели
+      modeTestBtn.addEventListener('click', function () { setMode('test'); });
+      modeConditionsBtn.addEventListener('click', function () { setMode('conditions'); });
+
+      shuffleBtn.addEventListener('click', function () {
+        if (currentMode === 'test') {
+          activeTestList = shuffleArray(activeTestList);
+        } else {
+          activeCondList = shuffleArray(activeCondList);
+        }
+        currentIndex = 0;
+        score = 0;
+        isAnswered = false;
+        selectedIndex = null;
+        wrongTopics = [];
+        render();
+      });
+
+      resetBtn.addEventListener('click', function () {
+        if (currentMode === 'test') {
+          activeTestList = appData.testQuestions.slice();
+        } else {
+          activeCondList = appData.conditionCards.slice();
+        }
+        currentIndex = 0;
+        score = 0;
+        isAnswered = false;
+        selectedIndex = null;
+        wrongTopics = [];
+        render();
+      });
+
+      // Модальное окно «Краткая теория»
+      function openTheory() {
+        theoryModal.classList.remove('hidden');
+        theoryModal.classList.add('flex');
+      }
+      function closeTheory() {
+        theoryModal.classList.add('hidden');
+        theoryModal.classList.remove('flex');
+      }
+      openTheoryBtn.addEventListener('click', openTheory);
+      closeTheoryBtn.addEventListener('click', closeTheory);
+      theoryModal.addEventListener('click', function (e) {
+        if (e.target === theoryModal) closeTheory();
+      });
+
+      // Первичный запуск
+      render();
+    })();
+  </script>
+</body>
+</html>
