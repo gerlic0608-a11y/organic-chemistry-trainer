@@ -1,0 +1,609 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Тренажёр ЕГЭ: Амины и анилин</title>
+  <style>
+    :root {
+      --bg: #f4f7fb;
+      --card: #ffffff;
+      --navy: #1e3a5f;
+      --navy-mid: #2b5b84;
+      --navy-soft: #e8f1fa;
+      --border: #d3e1ef;
+      --text: #1b2a3a;
+      --muted: #52677d;
+      --ok: #1f8a55;
+      --ok-bg: #e7f6ee;
+      --err: #c94a4a;
+      --err-bg: #fdecec;
+    }
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      font-family: system-ui, -apple-system, "Segoe UI", Roboto, Arial, sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      line-height: 1.5;
+    }
+    .wrap { max-width: 960px; margin: 0 auto; padding: 24px 16px 48px; }
+    header {
+      background: linear-gradient(135deg, var(--navy), var(--navy-mid));
+      color: #fff;
+      border-radius: 16px;
+      padding: 24px;
+      margin-bottom: 18px;
+      box-shadow: 0 8px 24px rgba(30, 58, 95, 0.12);
+    }
+    header h1 { margin: 0 0 6px; font-size: 1.65rem; }
+    header p { margin: 0; opacity: 0.92; font-size: 0.98rem; }
+    .toolbar {
+      display: flex; flex-wrap: wrap; gap: 10px; align-items: center; justify-content: space-between;
+      background: var(--card); border: 1px solid var(--border); border-radius: 14px;
+      padding: 12px 16px; margin-bottom: 18px;
+    }
+    .tabs, .filters { display: flex; flex-wrap: wrap; gap: 8px; }
+    button {
+      border: 1px solid var(--border); background: #fff; color: var(--navy);
+      padding: 8px 14px; border-radius: 10px; font-weight: 600; cursor: pointer;
+      font-size: 0.92rem; transition: 0.15s ease;
+    }
+    button:hover { background: var(--navy-soft); }
+    button.active { background: var(--navy); color: #fff; border-color: var(--navy); }
+    button.primary { background: var(--navy-mid); color: #fff; border-color: var(--navy-mid); }
+    .stats {
+      display: grid; grid-template-columns: repeat(auto-fit, minmax(160px, 1fr));
+      gap: 12px; margin-bottom: 18px;
+    }
+    .stat {
+      background: var(--card); border: 1px solid var(--border); border-radius: 12px; padding: 14px;
+    }
+    .stat .label { font-size: 0.82rem; color: var(--muted); }
+    .stat .val { font-size: 1.35rem; font-weight: 700; color: var(--navy); }
+    .card {
+      background: var(--card); border: 1px solid var(--border); border-radius: 16px;
+      padding: 22px; margin-bottom: 16px; box-shadow: 0 4px 14px rgba(30, 58, 95, 0.05);
+    }
+    .meta { display: flex; flex-wrap: wrap; gap: 8px; margin-bottom: 10px; }
+    .badge {
+      font-size: 0.78rem; font-weight: 700; padding: 3px 10px; border-radius: 999px;
+      background: var(--navy-soft); color: var(--navy);
+    }
+    .q-text { font-size: 1.12rem; font-weight: 600; margin: 0 0 14px; }
+    .options { display: grid; gap: 10px; }
+    .opt {
+      text-align: left; padding: 12px 14px; border-radius: 12px;
+      border: 1px solid var(--border); background: #fff; color: var(--text); font-weight: 500;
+    }
+    .opt.correct { background: var(--ok-bg); border-color: var(--ok); color: var(--ok); font-weight: 700; }
+    .opt.wrong { background: var(--err-bg); border-color: var(--err); color: var(--err); font-weight: 700; }
+    .explain {
+      margin-top: 14px; padding: 14px; border-radius: 12px;
+      background: var(--navy-soft); border-left: 4px solid var(--navy-mid); font-size: 0.95rem;
+    }
+    .nav-row { display: flex; flex-wrap: wrap; gap: 10px; justify-content: space-between; margin-top: 16px; }
+    table { width: 100%; border-collapse: collapse; margin-top: 10px; font-size: 0.94rem; }
+    th, td { border: 1px solid var(--border); padding: 10px; text-align: left; vertical-align: top; }
+    th { background: var(--navy-soft); color: var(--navy); }
+    .report-box {
+      width: 100%; min-height: 150px; padding: 12px; border-radius: 12px;
+      border: 1px solid var(--border); font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+      font-size: 0.88rem; background: #f9fbfe; color: var(--text);
+    }
+    .copy-msg { font-size: 0.88rem; color: var(--ok); font-weight: 600; margin-left: 8px; }
+    footer { text-align: center; color: var(--muted); font-size: 0.86rem; margin-top: 28px; }
+  </style>
+</head>
+<body>
+  <div class="wrap">
+    <header>
+      <h1>Тренажёр ЕГЭ: Амины и анилин</h1>
+      <p>Классификация, номенклатура, изомерия, ряд основности, реакции с HNO<sub>2</sub> и свойства анилина</p>
+    </header>
+
+    <div class="toolbar">
+      <div class="tabs">
+        <button id="tab-quiz" class="active" type="button">Тренажёр (16 заданий)</button>
+        <button id="tab-theory" type="button">Шпаргалка</button>
+        <button id="tab-report" type="button">Отчёт</button>
+      </div>
+      <div class="filters">
+        <button id="btn-shuffle" type="button">Перемешать</button>
+        <button id="btn-reset" type="button">Сбросить</button>
+      </div>
+    </div>
+
+    <div class="stats">
+      <div class="stat"><div class="label">Прогресс</div><div class="val" id="stat-progress">0 / 16</div></div>
+      <div class="stat"><div class="label">Верно</div><div class="val" id="stat-correct">0</div></div>
+      <div class="stat"><div class="label">Точность</div><div class="val" id="stat-acc">0%</div></div>
+    </div>
+
+    <main id="view-quiz">
+      <div class="filters" style="margin-bottom: 14px;">
+        <button class="topic-btn active" data-topic="all" type="button">Все темы</button>
+        <button class="topic-btn" data-topic="structure" type="button">Строение и изомерия</button>
+        <button class="topic-btn" data-topic="synthesis" type="button">Получение</button>
+        <button class="topic-btn" data-topic="amines" type="button">Свойства аминов</button>
+        <button class="topic-btn" data-topic="aniline" type="button">Анилин</button>
+      </div>
+      <div id="question-host"></div>
+    </main>
+
+    <section id="view-theory" class="card" style="display:none;">
+      <h2>Краткая шпаргалка</h2>
+      <table>
+        <thead>
+          <tr><th>Блок</th><th>Ключевой факт</th></tr>
+        </thead>
+        <tbody>
+          <tr><td>Формула и группы</td><td>Насыщенные амины: C<sub>n</sub>H<sub>2n+3</sub>N (n &ge; 1). Первичные, вторичные, третичные имеют неподелённую пару у N; четвертичные соли аммония — нет.</td></tr>
+          <tr><td>Ряд основности</td><td>Анилин &lt; NH<sub>3</sub> &lt; третичные &lt; первичные &lt; вторичные (в водных растворах на практике часто опираются на разбор в лекции).</td></tr>
+          <tr><td>Качественная реакция с HNO<sub>2</sub></td><td>Первичный амин даёт N<sub>2</sub>&uarr; и спирт; вторичный — нитрозоамин без газа; третичный не реагирует.</td></tr>
+          <tr><td>Анилин</td><td>Слабее NH<sub>3</sub>, не меняет окраску индикаторов, реакция Зинина, бромная вода &rarr; белый осадок 2,4,6-триброманилина.</td></tr>
+        </tbody>
+      </table>
+    </section>
+
+    <section id="view-report" class="card" style="display:none;">
+      <h2>Итоговый отчёт для учителя</h2>
+      <textarea id="report-text" class="report-box" readonly></textarea>
+      <div class="nav-row">
+        <div>
+          <button id="btn-copy" class="primary" type="button">Скопировать отчёт</button>
+          <span id="copy-status" class="copy-msg"></span>
+        </div>
+      </div>
+    </section>
+
+    <footer>Материалы по органической химии (по конспекту Е. Дацук, А. Степенина).</footer>
+  </div>
+
+  <script type="application/json" id="quiz-data">
+    [
+      {
+        "id": "am-01",
+        "topic": "structure",
+        "tag": "Классификация",
+        "q": "Какая частица НЕ обладает основными свойствами из-за отсутствия неподелённой электронной пары на атоме азота?",
+        "options": [
+          "Хлорид тетраметиламмония [(CH3)4N]+Cl-",
+          "Диметиламин (CH3)2NH",
+          "Метиламин CH3NH2",
+          "Триметиламин (CH3)3N"
+        ],
+        "answer": "Хлорид тетраметиламмония [(CH3)4N]+Cl-",
+        "explain": "Четвертичные амины / соли тетраалкиламмония не имеют неподелённой пары электронов у азота и не проявляют основных свойств."
+      },
+      {
+        "id": "am-02",
+        "topic": "structure",
+        "tag": "Изомерия",
+        "q": "Какие вещества являются изомерами друг другу при составе C3H9N?",
+        "options": [
+          "Пропиламин, метилэтиламин и триметиламин",
+          "Анилин, метиламин и этанамин",
+          "Этиламин, диметиламин и анилин",
+          "Пропиламин, нитропропан и аланин"
+        ],
+        "answer": "Пропиламин, метилэтиламин и триметиламин",
+        "explain": "Первичные, вторичные и третичные амины с одинаковым числом атомов углерода изомерны друг другу."
+      },
+      {
+        "id": "am-03",
+        "topic": "structure",
+        "tag": "Номенклатура",
+        "q": "Как называется радикал C6H5-CH2- при составлении названий аминов?",
+        "options": [
+          "Бензил",
+          "Фенил",
+          "Толил",
+          "Винил"
+        ],
+        "answer": "Бензил",
+        "explain": "Группа C6H5- — фенил (C6H5NH2 — фениламин / анилин), а C6H5-CH2- — бензил (C6H5CH2NH2 — бензиламин)."
+      },
+      {
+        "id": "am-04",
+        "topic": "structure",
+        "tag": "Физические свойства",
+        "q": "Какой запах характерен для жидких алифатических аминов среднего ряда (C4–C14)?",
+        "options": [
+          "Запах тухлой рыбы",
+          "Запах горького миндаля",
+          "Приятный фруктовый запах",
+          "Полное отсутствие запаха"
+        ],
+        "answer": "Запах тухлой рыбы",
+        "explain": "Низшие амины (C1–C3) пахнут аммиаком, а амины C4–C14 — тухлой рыбой."
+      },
+      {
+        "id": "am-05",
+        "topic": "synthesis",
+        "tag": "Получение",
+        "q": "Какой продукт образуется при алкилировании аммиака хлорметаном (CH3Cl) в первую очередь?",
+        "options": [
+          "Хлорид метиламмония [CH3NH3]Cl",
+          "Чистый метиламин и HCl",
+          "Нитрометан",
+          "Ацетамид"
+        ],
+        "answer": "Хлорид метиламмония [CH3NH3]Cl",
+        "explain": "Образующийся амин сразу связывает HCl с образованием соли аммония; для выделения свободного амина добавляют щёлочь."
+      },
+      {
+        "id": "am-06",
+        "topic": "synthesis",
+        "tag": "Получение",
+        "q": "Какой промышленный способ получения этиламина описан как аммонолиз спиртов?",
+        "options": [
+          "Взаимодействие этанола с аммиаком при нагревании и катализаторе",
+          "Окисление этаналя перманганатом калия",
+          "Гидролиз этилацетата в присутствии NH3",
+          "Взаимодействие этана с азотной кислотой"
+        ],
+        "answer": "Взаимодействие этанола с аммиаком при нагревании и катализаторе",
+        "explain": "C2H5OH + NH3 -> C2H5NH2 + H2O (при повышенной температуре и катализаторе)."
+      },
+      {
+        "id": "am-07",
+        "topic": "synthesis",
+        "tag": "Выделение амина",
+        "q": "Зачем к соли алкиламмония добавляют NaOH или KOH?",
+        "options": [
+          "Чтобы высвободить свободный амин",
+          "Чтобы окислить амин до нитросоединения",
+          "Чтобы получить четвертичную соль",
+          "Чтобы перевести амин в карбоновую кислоту"
+        ],
+        "answer": "Чтобы высвободить свободный амин",
+        "explain": "Щёлочь нейтрализует кислотный остаток: [RNH3]Cl + NaOH -> RNH2 + NaCl + H2O."
+      },
+      {
+        "id": "am-08",
+        "topic": "amines",
+        "tag": "Качественная реакция",
+        "q": "Какой газ выделяется при действии азотистой кислоты (HNO2) на первичный амин?",
+        "options": [
+          "Азот (N2)",
+          "Водород (H2)",
+          "Аммиак (NH3)",
+          "Оксид азота(IV) (NO2)"
+        ],
+        "answer": "Азот (N2)",
+        "explain": "R-NH2 + HNO2 -> R-OH + N2 (газ) + H2O — классический признак первичного амина."
+      },
+      {
+        "id": "am-09",
+        "topic": "amines",
+        "tag": "HNO2",
+        "q": "Почему третичные амины не реагируют с азотистой кислотой в условиях качественного теста?",
+        "options": [
+          "У атома азота нет атомов водорода",
+          "Они слишком сильные окислители",
+          "Они нерастворимы в воде",
+          "Они сразу превращаются в алканы"
+        ],
+        "answer": "У атома азота нет атомов водорода",
+        "explain": "Для реакции с HNO2 в разборе лекции требуется наличие N-H связей."
+      },
+      {
+        "id": "am-10",
+        "topic": "amines",
+        "tag": "Соли",
+        "q": "Что происходит при добавлении избытка водного раствора метиламина к раствору AlCl3?",
+        "options": [
+          "Выпадает осадок Al(OH)3, который не растворяется в избытке амина",
+          "Осадок не образуется вообще",
+          "Образуется прозрачный комплекс [Al(CH3NH2)6]Cl3",
+          "Выделяется хлороводород"
+        ],
+        "answer": "Выпадает осадок Al(OH)3, который не растворяется в избытке амина",
+        "explain": "Как и аммиак, амины осаждают Al(OH)3; в отличие от Zn(OH)2, гидроксид алюминия в избытке амина не растворяется."
+      },
+      {
+        "id": "am-11",
+        "topic": "amines",
+        "tag": "Алкилирование",
+        "q": "Во что превращается вторичный амин при исчерпывающем алкилировании галогеналканом?",
+        "options": [
+          "Сначала в третичный амин, затем в четвертичную соль аммония",
+          "В нитросоединение",
+          "В амид кислоты",
+          "В первичный спирт"
+        ],
+        "answer": "Сначала в третичный амин, затем в четвертичную соль аммония",
+        "explain": "Последовательное присоединение алкильных групп повышает степень замещения у азота до четвертичной соли."
+      },
+      {
+        "id": "am-12",
+        "topic": "amines",
+        "tag": "Горение",
+        "q": "Какие продукты образуются при полном сгорании насыщенного амина на воздухе?",
+        "options": [
+          "CO2, H2O и N2",
+          "CO2, H2O и NO2",
+          "C, H2O и NH3",
+          "CO, H2 и N2"
+        ],
+        "answer": "CO2, H2O и N2",
+        "explain": "Азотсодержащие органические соединения при сгорании дают углекислый газ, воду и молекулярный азот."
+      },
+      {
+        "id": "am-13",
+        "topic": "aniline",
+        "tag": "Анилин",
+        "q": "Как называется восстановление нитробензола до анилина (реакция Зинина)?",
+        "options": [
+          "Восстановление нитробензола в кислой среде (например, металлом и HCl)",
+          "Нитрование бензола меланжем",
+          "Щелочной гидролиз хлорбензола",
+          "Дегидрирование циклогексиламина"
+        ],
+        "answer": "Восстановление нитробензола в кислой среде (например, металлом и HCl)",
+        "explain": "Реакция Зинина — классический способ получения ароматических аминов восстановлением нитроаренов."
+      },
+      {
+        "id": "am-14",
+        "topic": "aniline",
+        "tag": "Индикаторы",
+        "q": "Почему водный контакт с анилином не меняет окраску лакмуса и фенолфталеина?",
+        "options": [
+          "Анилин плохо растворим в воде и является очень слабым основанием",
+          "Анилин проявляет сильные кислотные свойства",
+          "Анилин мгновенно разлагается в воде до бензола",
+          "Анилин — четвертичная соль"
+        ],
+        "answer": "Анилин плохо растворим в воде и является очень слабым основанием",
+        "explain": "Сопряжение неподелённой пары азота с бензольным кольцом резко ослабляет основные свойства анилина."
+      },
+      {
+        "id": "am-15",
+        "topic": "aniline",
+        "tag": "Качественная реакция",
+        "q": "Какой признак характерен для реакции анилина с бромной водой?",
+        "options": [
+          "Выпадение белого осадка 2,4,6-триброманилина",
+          "Обесцвечивание без осадка и выделение H2",
+          "Синее окрашивание раствора",
+          "Выпадение кирпично-красного осадка"
+        ],
+        "answer": "Выпадение белого осадка 2,4,6-триброманилина",
+        "explain": "Аминогруппа активирует кольцо в орто- и пара-положениях; аналогичный белый осадок даёт и фенол."
+      },
+      {
+        "id": "am-16",
+        "topic": "aniline",
+        "tag": "Соли анилина",
+        "q": "Какая среда устанавливается при гидролизе соли фениламмония [C6H5NH3]+Cl-?",
+        "options": [
+          "Кислая (гидролиз по катиону)",
+          "Щелочная (гидролиз по аниону)",
+          "Строго нейтральная",
+          "Зависит от наличия бромной воды"
+        ],
+        "answer": "Кислая (гидролиз по катиону)",
+        "explain": "Соль образована слабым основанием (анилином) и сильной кислотой (HCl), поэтому гидролизуется по катиону."
+      }
+    ]
+  </script>
+
+  <script>
+    (function () {
+      const STORAGE_KEY = "amines_aniline_trainer_state_v1";
+      let questions = [];
+      try {
+        const raw = document.getElementById("quiz-data").textContent;
+        questions = JSON.parse(raw);
+      } catch (err) {
+        document.getElementById("question-host").innerHTML =
+          '<div class="card">Ошибка загрузки заданий.</div>';
+        return;
+      }
+
+      function shuffleFisherYates(arr) {
+        const copy = arr.slice();
+        for (let i = copy.length - 1; i > 0; i--) {
+          const j = Math.floor(Math.random() * (i + 1));
+          [copy[i], copy[j]] = [copy[j], copy[i]];
+        }
+        return copy;
+      }
+
+      let state = {
+        topic: "all",
+        index: 0,
+        order: questions.map(q => q.id),
+        optionOrder: {},
+        answers: {}
+      };
+
+      try {
+        const saved = JSON.parse(localStorage.getItem(STORAGE_KEY) || "null");
+        if (saved && Array.isArray(saved.order)) {
+          state = Object.assign(state, saved);
+        }
+      } catch (e) {}
+
+      function ensureOptionOrders() {
+        questions.forEach(q => {
+          if (!state.optionOrder[q.id]) {
+            state.optionOrder[q.id] = shuffleFisherYates(q.options);
+          }
+        });
+      }
+      ensureOptionOrders();
+
+      function saveState() {
+        try {
+          localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+        } catch (e) {}
+      }
+
+      function getFilteredQuestions() {
+        const byId = new Map(questions.map(q => [q.id, q]));
+        const ordered = state.order.map(id => byId.get(id)).filter(Boolean);
+        return state.topic === "all" ? ordered : ordered.filter(q => q.topic === state.topic);
+      }
+
+      function updateStats() {
+        const total = questions.length;
+        const answeredIds = Object.keys(state.answers);
+        const correctCount = answeredIds.filter(id => state.answers[id].isCorrect).length;
+        const acc = answeredIds.length ? Math.round((correctCount / answeredIds.length) * 100) : 0;
+        document.getElementById("stat-progress").textContent = `${answeredIds.length} / ${total}`;
+        document.getElementById("stat-correct").textContent = String(correctCount);
+        document.getElementById("stat-acc").textContent = `${acc}%`;
+      }
+
+      function renderQuiz() {
+        const list = getFilteredQuestions();
+        const host = document.getElementById("question-host");
+        if (!list.length) {
+          host.innerHTML = '<div class="card">Нет заданий по выбранному фильтру.</div>';
+          return;
+        }
+        if (state.index >= list.length) state.index = 0;
+        const q = list[state.index];
+        const savedAns = state.answers[q.id];
+        const opts = state.optionOrder[q.id] || q.options;
+
+        const optsHtml = opts.map(opt => {
+          let cls = "opt";
+          if (savedAns) {
+            if (opt === q.answer) cls += " correct";
+            else if (opt === savedAns.chosen && !savedAns.isCorrect) cls += " wrong";
+          }
+          const safeOpt = opt.replace(/"/g, "&quot;");
+          return `<button class="${cls}" type="button" data-qid="${q.id}" data-opt="${safeOpt}">${opt}</button>`;
+        }).join("");
+
+        const explainHtml = savedAns
+          ? `<div class="explain"><strong>${savedAns.isCorrect ? "Верно." : "Есть ошибка."}</strong> ${q.explain}</div>`
+          : "";
+
+        host.innerHTML = `
+          <div class="card">
+            <div class="meta">
+              <span class="badge">Задание ${state.index + 1} из ${list.length}</span>
+              <span class="badge">${q.tag}</span>
+            </div>
+            <p class="q-text">${q.q}</p>
+            <div class="options">${optsHtml}</div>
+            ${explainHtml}
+            <div class="nav-row">
+              <button id="btn-prev" type="button">Назад</button>
+              <button id="btn-next" class="primary" type="button">Далее</button>
+            </div>
+          </div>
+        `;
+
+        host.querySelectorAll(".opt").forEach(btn => {
+          btn.addEventListener("click", () => {
+            const qid = btn.getAttribute("data-qid");
+            const chosen = btn.getAttribute("data-opt");
+            const item = questions.find(x => x.id === qid);
+            if (!item) return;
+            state.answers[qid] = { chosen, isCorrect: chosen === item.answer };
+            saveState();
+            updateStats();
+            renderQuiz();
+          });
+        });
+
+        document.getElementById("btn-prev").addEventListener("click", () => {
+          state.index = (state.index - 1 + list.length) % list.length;
+          saveState();
+          renderQuiz();
+        });
+        document.getElementById("btn-next").addEventListener("click", () => {
+          state.index = (state.index + 1) % list.length;
+          saveState();
+          renderQuiz();
+        });
+      }
+
+      function renderReport() {
+        const total = questions.length;
+        const answered = Object.keys(state.answers);
+        const correct = answered.filter(id => state.answers[id].isCorrect).length;
+        const mistakes = answered
+          .filter(id => !state.answers[id].isCorrect)
+          .map(id => {
+            const q = questions.find(x => x.id === id);
+            return q ? `- [${q.tag}] ${q.q} (ответ: ${q.answer})` : "";
+          })
+          .filter(Boolean);
+
+        const lines = [
+          "Отчёт: Тренажёр ЕГЭ — Амины и анилин",
+          `Выполнено: ${answered.length} из ${total}`,
+          `Верно: ${correct}`,
+          mistakes.length ? "Темы/вопросы для повторения:\n" + mistakes.join("\n") : "Ошибок нет."
+        ];
+        document.getElementById("report-text").value = lines.join("\n");
+      }
+
+      function switchTab(name) {
+        ["quiz", "theory", "report"].forEach(t => {
+          document.getElementById("tab-" + t).classList.toggle("active", t === name);
+          document.getElementById("view-" + t).style.display = t === name ? "block" : "none";
+        });
+        if (name === "report") renderReport();
+      }
+
+      document.getElementById("tab-quiz").addEventListener("click", () => switchTab("quiz"));
+      document.getElementById("tab-theory").addEventListener("click", () => switchTab("theory"));
+      document.getElementById("tab-report").addEventListener("click", () => switchTab("report"));
+
+      document.querySelectorAll(".topic-btn").forEach(btn => {
+        btn.addEventListener("click", () => {
+          document.querySelectorAll(".topic-btn").forEach(b => b.classList.remove("active"));
+          btn.classList.add("active");
+          state.topic = btn.getAttribute("data-topic");
+          state.index = 0;
+          saveState();
+          renderQuiz();
+        });
+      });
+
+      document.getElementById("btn-shuffle").addEventListener("click", () => {
+        state.order = shuffleFisherYates(state.order);
+        questions.forEach(q => {
+          state.optionOrder[q.id] = shuffleFisherYates(q.options);
+        });
+        state.index = 0;
+        saveState();
+        renderQuiz();
+      });
+
+      document.getElementById("btn-reset").addEventListener("click", () => {
+        state.answers = {};
+        state.index = 0;
+        saveState();
+        updateStats();
+        renderQuiz();
+      });
+
+      document.getElementById("btn-copy").addEventListener("click", () => {
+        const ta = document.getElementById("report-text");
+        ta.focus();
+        ta.select();
+        let ok = false;
+        try {
+          ok = document.execCommand("copy");
+        } catch (e) {
+          ok = false;
+        }
+        document.getElementById("copy-status").textContent = ok
+          ? "Скопировано"
+          : "Выделите текст и нажмите Ctrl+C";
+      });
+
+      updateStats();
+      renderQuiz();
+    })();
+  </script>
+</body>
+</html>
