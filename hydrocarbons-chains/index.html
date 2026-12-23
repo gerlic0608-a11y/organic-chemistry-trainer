@@ -1,0 +1,805 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Тренажёр ЕГЭ: Цепочки реакций по углеводородам</title>
+  <style>
+    :root {
+      --bg: #f4f7fb;
+      --card: #ffffff;
+      --navy: #1e3a5f;
+      --navy-mid: #2b5b84;
+      --navy-soft: #e8f1fa;
+      --border: #d3e1ef;
+      --text: #1b2a3a;
+      --muted: #52677d;
+      --ok: #1f8a55;
+      --ok-bg: #e7f6ee;
+      --err: #c94a4a;
+      --err-bg: #fdecec;
+      --warn: #b45309;
+      --warn-bg: #fef3c7;
+    }
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      font-family: system-ui, -apple-system, "Segoe UI", Roboto, Arial, sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      line-height: 1.5;
+    }
+    .wrap { max-width: 980px; margin: 0 auto; padding: 24px 16px 48px; }
+    header {
+      background: linear-gradient(135deg, var(--navy), var(--navy-mid));
+      color: #fff;
+      border-radius: 16px;
+      padding: 24px;
+      margin-bottom: 18px;
+      box-shadow: 0 8px 24px rgba(30, 58, 95, 0.12);
+    }
+    header h1 { margin: 0 0 6px; font-size: 1.65rem; }
+    header p { margin: 0; opacity: 0.92; font-size: 0.98rem; }
+    .toolbar {
+      display: flex; flex-wrap: wrap; gap: 10px; align-items: center; justify-content: space-between;
+      background: var(--card); border: 1px solid var(--border); border-radius: 14px;
+      padding: 12px 16px; margin-bottom: 18px;
+    }
+    .tabs, .filters { display: flex; flex-wrap: wrap; gap: 8px; }
+    button {
+      border: 1px solid var(--border); background: #fff; color: var(--navy);
+      padding: 8px 14px; border-radius: 10px; font-weight: 600; cursor: pointer;
+      font-size: 0.92rem; transition: 0.15s ease;
+    }
+    button:hover { background: var(--navy-soft); }
+    button.active { background: var(--navy); color: #fff; border-color: var(--navy); }
+    button.primary { background: var(--navy-mid); color: #fff; border-color: var(--navy-mid); }
+    .stats {
+      display: grid; grid-template-columns: repeat(auto-fit, minmax(160px, 1fr));
+      gap: 12px; margin-bottom: 18px;
+    }
+    .stat {
+      background: var(--card); border: 1px solid var(--border); border-radius: 12px; padding: 14px;
+    }
+    .stat .label { font-size: 0.82rem; color: var(--muted); }
+    .stat .val { font-size: 1.35rem; font-weight: 700; color: var(--navy); }
+    .card {
+      background: var(--card); border: 1px solid var(--border); border-radius: 16px;
+      padding: 22px; margin-bottom: 16px; box-shadow: 0 4px 14px rgba(30, 58, 95, 0.05);
+    }
+    .meta { display: flex; flex-wrap: wrap; gap: 8px; margin-bottom: 12px; }
+    .badge {
+      font-size: 0.78rem; font-weight: 700; padding: 3px 10px; border-radius: 999px;
+      background: var(--navy-soft); color: var(--navy);
+    }
+    .chain-visual {
+      display: flex; flex-wrap: wrap; align-items: center; gap: 8px;
+      background: #f8fbff; border: 1px solid var(--border); border-radius: 12px;
+      padding: 14px 16px; margin-bottom: 18px; font-weight: 600; font-size: 1rem;
+    }
+    .node {
+      background: #fff; border: 1px solid var(--border); border-radius: 8px;
+      padding: 6px 12px; color: var(--navy);
+    }
+    .node.active-target {
+      background: var(--navy-soft); border-color: var(--navy-mid); color: var(--navy);
+      box-shadow: 0 0 0 2px rgba(43, 91, 132, 0.15);
+    }
+    .node.done {
+      background: var(--ok-bg); border-color: var(--ok); color: var(--ok);
+    }
+    .arrow {
+      display: inline-flex; flex-direction: column; align-items: center;
+      font-size: 0.76rem; color: var(--muted); padding: 0 4px;
+    }
+    .arrow-sym { font-size: 1.15rem; line-height: 1; color: var(--navy-mid); }
+    .step-box {
+      border: 1px solid var(--border); border-radius: 12px; padding: 16px;
+      margin-bottom: 14px; background: #fff;
+    }
+    .step-box.current {
+      border-color: var(--navy-mid); background: #fcfdff;
+    }
+    .step-title {
+      font-weight: 700; color: var(--navy); margin-bottom: 8px; font-size: 1rem;
+      display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 6px;
+    }
+    .options { display: grid; gap: 8px; margin-top: 10px; }
+    .opt {
+      text-align: left; padding: 11px 14px; border-radius: 10px;
+      border: 1px solid var(--border); background: #fff; color: var(--text); font-weight: 500;
+    }
+    .opt.correct { background: var(--ok-bg); border-color: var(--ok); color: var(--ok); font-weight: 700; }
+    .opt.wrong { background: var(--err-bg); border-color: var(--err); color: var(--err); font-weight: 700; }
+    .explain {
+      margin-top: 10px; padding: 12px 14px; border-radius: 10px;
+      background: var(--navy-soft); border-left: 4px solid var(--navy-mid); font-size: 0.92rem;
+    }
+    .eq {
+      font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+      background: #fff; padding: 6px 10px; border-radius: 6px; border: 1px solid var(--border);
+      display: inline-block; margin-top: 6px; font-size: 0.9rem; color: var(--navy);
+    }
+    .nav-row { display: flex; flex-wrap: wrap; gap: 10px; justify-content: space-between; margin-top: 16px; }
+    table { width: 100%; border-collapse: collapse; margin-top: 10px; font-size: 0.93rem; }
+    th, td { border: 1px solid var(--border); padding: 10px; text-align: left; vertical-align: top; }
+    th { background: var(--navy-soft); color: var(--navy); }
+    .report-box {
+      width: 100%; min-height: 160px; padding: 12px; border-radius: 12px;
+      border: 1px solid var(--border); font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+      font-size: 0.88rem; background: #f9fbfe; color: var(--text);
+    }
+    .copy-msg { font-size: 0.88rem; color: var(--ok); font-weight: 600; margin-left: 8px; }
+    footer { text-align: center; color: var(--muted); font-size: 0.86rem; margin-top: 28px; }
+  </style>
+</head>
+<body>
+  <div class="wrap">
+    <header>
+      <h1>Тренажёр ЕГЭ: Цепочки реакций по углеводородам</h1>
+      <p>8 многостадийных цепочек (24 шага): алканы, алкены, алкадиены, алкины, арены и жёсткое окисление в разных средах</p>
+    </header>
+
+    <div class="toolbar">
+      <div class="tabs">
+        <button id="tab-chains" class="active" type="button">Цепочки (8 шт.)</button>
+        <button id="tab-theory" type="button">Шпаргалка</button>
+        <button id="tab-report" type="button">Отчёт</button>
+      </div>
+      <div class="filters">
+        <button id="btn-shuffle" type="button">Перемешать</button>
+        <button id="btn-reset" type="button">Сбросить</button>
+      </div>
+    </div>
+
+    <div class="stats">
+      <div class="stat"><div class="label">Пройдено шагов</div><div class="val" id="stat-progress">0 / 24</div></div>
+      <div class="stat"><div class="label">Верно</div><div class="val" id="stat-correct">0</div></div>
+      <div class="stat"><div class="label">Точность</div><div class="val" id="stat-acc">0%</div></div>
+    </div>
+
+    <main id="view-chains">
+      <div class="filters" style="margin-bottom: 14px;">
+        <button class="topic-btn active" data-topic="all" type="button">Все цепочки</button>
+        <button class="topic-btn" data-topic="alkenes" type="button">Алканы и алкены</button>
+        <button class="topic-btn" data-topic="alkynes" type="button">Алкины и диены</button>
+        <button class="topic-btn" data-topic="arenes" type="button">Арены</button>
+        <button class="topic-btn" data-topic="oxidation" type="button">Окисление (KMnO₄)</button>
+      </div>
+      <div id="chain-host"></div>
+    </main>
+
+    <section id="view-theory" class="card" style="display:none;">
+      <h2>Шпаргалка по жёсткому окислению алкенов (KMnO₄, t°)</h2>
+      <p>Двойная связь C=C рвётся полностью. Продукт зависит от типа углерода и среды:</p>
+      <table>
+        <thead>
+          <tr>
+            <th>Тип углерода при C=C</th>
+            <th>Кислая среда (H⁺)</th>
+            <th>Щелочная среда (OH⁻)</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr>
+            <td><strong>Концевой (=CH₂)</strong></td>
+            <td>CO₂↑ + H₂O</td>
+            <td>Карбонат (K₂CO₃)</td>
+          </tr>
+          <tr>
+            <td><strong>С 1 заместителем (-CH=)</strong></td>
+            <td>Карбоновая кислота (-COOH)</td>
+            <td>Соль карбоновой кислоты (-COOK)</td>
+          </tr>
+          <tr>
+            <td><strong>С 2 заместителями (&gt;C=)</strong></td>
+            <td>Кетон (&gt;C=O)</td>
+            <td>Кетон (&gt;C=O) — устойчив к окислению</td>
+          </tr>
+        </tbody>
+      </table>
+      <h3 style="margin-top:18px; color: var(--navy);">Частые переходы в цепочках ЕГЭ</h3>
+      <table>
+        <thead>
+          <tr><th>Переход</th><th>Реагент и условия</th></tr>
+        </thead>
+        <tbody>
+          <tr><td>Алкен → диол (мягкое окисление по Вагнеру)</td><td>KMnO₄, H₂O, 0 °C (нейтральная среда)</td></tr>
+          <tr><td>Галогеналкан → алкен (отщепление HX)</td><td>KOH (спиртовой р-р), t°</td></tr>
+          <tr><td>Дигалогеналкан → алкин</td><td>2 KOH (спиртовой р-р), t°</td></tr>
+          <tr><td>Ацетилен → бензол (реакция Зелинского)</td><td>C (акт.), 450–600 °C</td></tr>
+          <tr><td>Алкин → кетон (гидратация по Кучерову)</td><td>H₂O, HgSO₄, H⁺</td></tr>
+          <tr><td>Алкилирование аренов (Фридель — Крафтс)</td><td>R-Cl / алкен, AlCl₃</td></tr>
+        </tbody>
+      </table>
+    </section>
+
+    <section id="view-report" class="card" style="display:none;">
+      <h2>Итоговый отчёт для учителя</h2>
+      <textarea id="report-text" class="report-box" readonly></textarea>
+      <div class="nav-row">
+        <div>
+          <button id="btn-copy" class="primary" type="button">Скопировать отчёт</button>
+          <span id="copy-status" class="copy-msg"></span>
+        </div>
+      </div>
+    </section>
+
+    <footer>Автономный тренажёр по органической химии (углеводороды, задание №32 ЕГЭ).</footer>
+  </div>
+
+  <script type="application/json" id="chains-data">
+    [
+      {
+        "id": "ch-1",
+        "topic": "alkenes",
+        "title": "Цепочка 1: От метана до пропана",
+        "nodes": ["CH₄", "C₂H₂", "X₁", "C₃H₈"],
+        "arrows": ["1500 °C", "H₂ (кат.)", "CH₃Cl, Na (Вюрц)"],
+        "steps": [
+          {
+            "id": "c1-s1",
+            "prompt": "Стадия 1: Как из метана (CH₄) получают ацетилен (C₂H₂)?",
+            "options": [
+              "Пиролиз при 1500 °C с быстрым охлаждением",
+              "Нагревание с H₂O при 300 °C",
+              "Взаимодействие с Cl₂ на свету",
+              "Окисление KMnO₄ в сернокислой среде"
+            ],
+            "answer": "Пиролиз при 1500 °C с быстрым охлаждением",
+            "eq": "2CH₄ →(1500 °C) C₂H₂ + 3H₂",
+            "explain": "Это промышленный способ получения ацетилена из природного газа."
+          },
+          {
+            "id": "c1-s2",
+            "prompt": "Стадия 2: При полном гидрировании ацетилена (избыток H₂, Pt/Ni) образуется X₁. Что это?",
+            "options": ["Этан (C₂H₆)", "Этилен (C₂H₄)", "Бензол (C₆H₆)", "Пропен (C₃H₆)"],
+            "answer": "Этан (C₂H₆)",
+            "eq": "C₂H₂ + 2H₂ →(кат., t°) C₂H₆",
+            "explain": "В избытке водорода тройная связь восстанавливается полностью до алкана (этана)."
+          },
+          {
+            "id": "c1-s3",
+            "prompt": "Стадия 3: Чтобы из этана через хлорэтан получить пропан (удвоение/удлинение цепи), какую реакцию используют?",
+            "options": [
+              "Синтез Вюрца (C₂H₅Cl + CH₃Cl + 2Na)",
+              "Дегидрирование на Cr₂O₃",
+              "Реакцию Вагнера (KMnO₄, H₂O)",
+              "Гидратацию в присутствии HgSO₄"
+            ],
+            "answer": "Синтез Вюрца (C₂H₅Cl + CH₃Cl + 2Na)",
+            "eq": "C₂H₅Cl + CH₃Cl + 2Na →(t°) C₃H₈ + 2NaCl",
+            "explain": "Реакция Вюрца позволяет нарастить углеродный скелет (на практике даёт смесь алканов, но в ЕГЭ активно применяется)."
+          }
+        ]
+      },
+      {
+        "id": "ch-2",
+        "topic": "oxidation",
+        "title": "Цепочка 2: Жёсткое окисление пропена в кислой среде",
+        "nodes": ["CH₃-CH₂-CH₂Br", "Пропен", "X₁ + CO₂", "X₂"],
+        "arrows": ["KOH (спирт)", "KMnO₄, H₂SO₄, t°", "NaOH"],
+        "steps": [
+          {
+            "id": "c2-s1",
+            "prompt": "Стадия 1: Что образуется при нагревании 1-бромпропана со спиртовым раствором KOH?",
+            "options": ["Пропен (CH₃-CH=CH₂)", "Пропанол-1", "Пропан", "Пропанол-2"],
+            "answer": "Пропен (CH₃-CH=CH₂)",
+            "eq": "CH₃-CH₂-CH₂Br + KOH(спирт) →(t°) CH₃-CH=CH₂ + KBr + H₂O",
+            "explain": "Спиртовой раствор щёлочи вызывает дегидрогалогенирование с образованием алкена."
+          },
+          {
+            "id": "c2-s2",
+            "prompt": "Стадия 2: При жёстком окислении пропена (KMnO₄, H₂SO₄, t°) концевой атом =CH₂ даёт CO₂, а фрагмент CH₃-CH= переходит в X₁. Что это?",
+            "options": [
+              "Уксусная кислота (CH₃COOH)",
+              "Ацетат калия (CH₃COOK)",
+              "Ацетон (CH₃COCH₃)",
+              "Этандиол-1,2"
+            ],
+            "answer": "Уксусная кислота (CH₃COOH)",
+            "eq": "5CH₃-CH=CH₂ + 10KMnO₄ + 15H₂SO₄ → 5CH₃COOH + 5CO₂↑ + 5K₂SO₄ + 10MnSO₄ + 20H₂O",
+            "explain": "В кислой среде фрагмент -CH= всегда окисляется до карбоксильной группы -COOH."
+          },
+          {
+            "id": "c2-s3",
+            "prompt": "Стадия 3: При действии NaOH на уксусную кислоту образуется X₂:",
+            "options": ["Ацетат натрия (CH₃COONa)", "Этанол", "Углекислый газ", "Метилацетат"],
+            "answer": "Ацетат натрия (CH₃COONa)",
+            "eq": "CH₃COOH + NaOH → CH₃COONa + H₂O",
+            "explain": "Обычная реакция нейтрализации карбоновой кислоты щёлочью."
+          }
+        ]
+      },
+      {
+        "id": "ch-3",
+        "topic": "oxidation",
+        "title": "Цепочка 3: Разветвлённый алкен в щелочной среде",
+        "nodes": ["2-метилпропан", "2-метилпропен", "X₁ + K₂CO₃", "Устойчивость X₁"],
+        "arrows": ["кат., t°", "KMnO₄, KOH, t°", "проверка"],
+        "steps": [
+          {
+            "id": "c3-s1",
+            "prompt": "Стадия 1: Как из 2-метилпропана получить 2-метилпропен?",
+            "options": [
+              "Каталитическое дегидрирование (Pt/Cr₂O₃, t°)",
+              "Гидратация с H₂SO₄",
+              "Бромирование бромной водой",
+              "Взаимодействие с Na"
+            ],
+            "answer": "Каталитическое дегидрирование (Pt/Cr₂O₃, t°)",
+            "eq": "CH₃-CH(CH₃)-CH₃ →(Cr₂O₃, t°) CH₃-C(CH₃)=CH₂ + H₂",
+            "explain": "Отщепление водорода от алкана над катализатором даёт алкен."
+          },
+          {
+            "id": "c3-s2",
+            "prompt": "Стадия 2: При жёстком окислении 2-метилпропена в ЩЕЛОЧНОЙ среде (KMnO₄, KOH, t°) концевой =CH₂ даёт K₂CO₃, а разветвлённый узел (CH₃)₂C= даёт X₁. Что это?",
+            "options": [
+              "Ацетон (CH₃-CO-CH₃)",
+              "Пропановая кислота",
+              "2-метилпропанол-2",
+              "Ацетат калия"
+            ],
+            "answer": "Ацетон (CH₃-CO-CH₃)",
+            "eq": "3(CH₃)₂C=CH₂ + 8KMnO₄ + 2KOH → 3(CH₃)₂C=O + 3K₂CO₃ + 8MnO₂↓ + 4H₂O",
+            "explain": "Разветвлённый атом углерода >C= при двойной связи в любой среде (и в кислой, и в щелочной) образует кетон."
+          },
+          {
+            "id": "c3-s3",
+            "prompt": "Стадия 3: Что происходит с образовавшимся ацетоном (кетоном) в щелочной среде при KMnO₄?",
+            "options": [
+              "Остаётся кетоном (устойчив к дальнейшему окислению)",
+              "Превращается в соль карбоновой кислоты",
+              "Разлагается до K₂CO₃ и H₂O",
+              "Превращается в двухатомный спирт (диол)"
+            ],
+            "answer": "Остаётся кетоном (устойчив к дальнейшему окислению)",
+            "eq": "Кетогруппа >C=O устойчива в условиях окисления алкена",
+            "explain": "Важное правило ЕГЭ: кетоны не окисляются так легко, как альдегиды, поэтому сохраняются в продуктах."
+          }
+        ]
+      },
+      {
+        "id": "ch-4",
+        "topic": "alkenes",
+        "title": "Цепочка 4: Мягкое vs жёсткое окисление этилена",
+        "nodes": ["Этанол", "Этилен", "X₁ (Вагнер)", "X₂ (Вакер)"],
+        "arrows": ["H₂SO₄(конц), >140°C", "KMnO₄, H₂O, 0°C", "O₂, PdCl₂/CuCl₂"],
+        "steps": [
+          {
+            "id": "c4-s1",
+            "prompt": "Стадия 1: При какой температуре из этанола с конц. H₂SO₄ получают именно этилен (а не простой эфир)?",
+            "options": [
+              "Выше 140 °C (обычно 170–180 °C)",
+              "Ниже 140 °C (120–130 °C)",
+              "При 0 °C на холоду",
+              "При комнатной температуре"
+            ],
+            "answer": "Выше 140 °C (обычно 170–180 °C)",
+            "eq": "C₂H₅OH →(H₂SO₄ конц., >140 °C) CH₂=CH₂ + H₂O",
+            "explain": "Внутримолекулярная дегидратация (до алкена) требует более высокой температуры, чем межмолекулярная (до эфира)."
+          },
+          {
+            "id": "c4-s2",
+            "prompt": "Стадия 2: Что образуется при окислении этилена раствором KMnO₄ в нейтральной среде на холоду (реакция Вагнера)?",
+            "options": [
+              "Этиленгликоль (этандиол-1,2)",
+              "Уксусная кислота",
+              "Углекислый газ",
+              "Ацетальдегид"
+            ],
+            "answer": "Этиленгликоль (этандиол-1,2)",
+            "eq": "3CH₂=CH₂ + 2KMnO₄ + 4H₂O → 3HO-CH₂-CH₂-OH + 2MnO₂↓ + 2KOH",
+            "explain": "Мягкое окисление по Вагнеру не рвёт σ-связь, а присоединяет две -OH группы с выпадением бурого осадка MnO₂."
+          },
+          {
+            "id": "c4-s3",
+            "prompt": "Стадия 3: Какой продукт получают из этилена в промышленном Вакер-процессе (окисление O₂ в присутствии PdCl₂/CuCl₂)?",
+            "options": ["Ацетальдегид (CH₃CHO)", "Этиленгликоль", "Оксалат калия", "Этанол"],
+            "answer": "Ацетальдегид (CH₃CHO)",
+            "eq": "2CH₂=CH₂ + O₂ →(PdCl₂, CuCl₂) 2CH₃CHO",
+            "explain": "Вакер-процесс — не путать с жёстким окислением KMnO₄: он даёт этаналь (ацетальдегид)."
+          }
+        ]
+      },
+      {
+        "id": "ch-5",
+        "topic": "alkynes",
+        "title": "Цепочка 5: От карбида кальция к ацетальдегиду и бутадиену",
+        "nodes": ["CaC₂", "C₂H₂", "X₁ (Кучеров)", "1,3-бутадиен"],
+        "arrows": ["H₂O", "H₂O, HgSO₄, H⁺", "из этанола (Лебедев)"],
+        "steps": [
+          {
+            "id": "c5-s1",
+            "prompt": "Стадия 1: Что образуется при гидролизе карбида кальция (CaC₂ + 2H₂O)?",
+            "options": ["Ацетилен и Ca(OH)₂", "Метан и Ca(OH)₂", "Этилен и CaO", "Этан и CaCO₃"],
+            "answer": "Ацетилен и Ca(OH)₂",
+            "eq": "CaC₂ + 2H₂O → C₂H₂↑ + Ca(OH)₂",
+            "explain": "Лабораторный способ получения ацетилена."
+          },
+          {
+            "id": "c5-s2",
+            "prompt": "Стадия 2: При гидратации ацетилена по Кучерову (HgSO₄, H⁺) образуется X₁:",
+            "options": ["Уксусный альдегид (этаналь)", "Ацетон", "Этанол", "Этиленгликоль"],
+            "answer": "Уксусный альдегид (этаналь)",
+            "eq": "CH≡CH + H₂O →(HgSO₄, H⁺) CH₃CHO",
+            "explain": "Только ацетилен при гидратации даёт альдегид; все остальные алкины дают кетоны."
+          },
+          {
+            "id": "c5-s3",
+            "prompt": "Стадия 3: Как называется промышленный способ получения бутадиена-1,3 из этанола (Al₂O₃/ZnO, t°)?",
+            "options": ["Реакция Лебедева", "Реакция Зелинского", "Реакция Вюрца", "Реакция Кольбе"],
+            "answer": "Реакция Лебедева",
+            "eq": "2C₂H₅OH →(Al₂O₃, ZnO, t°) CH₂=CH-CH=CH₂ + 2H₂O + H₂",
+            "explain": "Одновременная дегидратация и дегидрирование этанола по Лебедеву — важная реакция ЕГЭ."
+          }
+        ]
+      },
+      {
+        "id": "ch-6",
+        "topic": "alkynes",
+        "title": "Цепочка 6: Дигалогеналкан → алкин → кетон",
+        "nodes": ["1,2-дибромпропан", "Пропин", "X₁ (Кучеров)", "Пропан"],
+        "arrows": ["2KOH (спирт), t°", "H₂O, HgSO₄", "—"],
+        "steps": [
+          {
+            "id": "c6-s1",
+            "prompt": "Стадия 1: Что образуется при действии избытка спиртового KOH на 1,2-дибромпропан?",
+            "options": ["Пропин (CH₃-C≡CH)", "Пропен", "Пропандиол-1,2", "Пропанол-1"],
+            "answer": "Пропин (CH₃-C≡CH)",
+            "eq": "CH₃-CHBr-CH₂Br + 2KOH(спирт) →(t°) CH₃-C≡CH + 2KBr + 2H₂O",
+            "explain": "Отщепление двух молекул HBr даёт тройную связь."
+          },
+          {
+            "id": "c6-s2",
+            "prompt": "Стадия 2: При гидратации пропина (реакция Кучерова) образуется X₁:",
+            "options": ["Ацетон (пропанон)", "Пропаналь", "Пропанол-2", "Пропановая кислота"],
+            "answer": "Ацетон (пропанон)",
+            "eq": "CH₃-C≡CH + H₂O →(HgSO₄, H⁺) CH₃-CO-CH₃",
+            "explain": "По правилу Марковникова -OH идёт к более замещённому углероду, после перегруппировки енола получается кетон."
+          },
+          {
+            "id": "c6-s3",
+            "prompt": "Стадия 3: Как доказать, что пропин является терминальным (концевым) алкином?",
+            "options": [
+              "Реакция с [Ag(NH₃)₂]OH (выпадает осадок пропинида серебра)",
+              "Обесцвечивание бромной воды",
+              "Горение на воздухе",
+              "Растворение в воде"
+            ],
+            "answer": "Реакция с [Ag(NH₃)₂]OH (выпадает осадок пропинида серебра)",
+            "eq": "CH₃-C≡CH + [Ag(NH₃)₂]OH → CH₃-C≡CAg↓ + 2NH₃ + H₂O",
+            "explain": "Терминальные алкины проявляют слабые кислотные свойства и образуют осадки с аммиачным раствором оксида серебра."
+          }
+        ]
+      },
+      {
+        "id": "ch-7",
+        "topic": "arenes",
+        "title": "Цепочка 7: От ацетилена до бензойной кислоты",
+        "nodes": ["C₂H₂", "Бензол", "Толуол", "Бензойная кислота"],
+        "arrows": ["C (акт.), 450°C", "CH₃Cl, AlCl₃", "KMnO₄, H₂SO₄, t°"],
+        "steps": [
+          {
+            "id": "c7-s1",
+            "prompt": "Стадия 1: Как называется тримеризация ацетилена в бензол над активированным углём?",
+            "options": ["Реакция Зелинского", "Реакция Зинина", "Реакция Кучерова", "Реакция Коновалова"],
+            "answer": "Реакция Зелинского",
+            "eq": "3C₂H₂ →(C акт., 450–600 °C) C₆H₆",
+            "explain": "Классический переход от алкинов к ароматическим углеводородам."
+          },
+          {
+            "id": "c7-s2",
+            "prompt": "Стадия 2: Какой катализатор нужен для алкилирования бензола хлорметаном до толуола?",
+            "options": ["AlCl₃ (безводный)", "HgSO₄", "PdCl₂", "Свет (hν)"],
+            "answer": "AlCl₃ (безводный)",
+            "eq": "C₆H₆ + CH₃Cl →(AlCl₃) C₆H₅-CH₃ + HCl",
+            "explain": "Алкилирование по Фриделю — Крафтсу идёт по электрофильному механизму в присутствии кислот Льюиса (AlCl₃, FeCl₃)."
+          },
+          {
+            "id": "c7-s3",
+            "prompt": "Стадия 3: Что образуется при жёстком окислении толуола (KMnO₄, H₂SO₄, t°)?",
+            "options": ["Бензойная кислота (C₆H₅COOH)", "Фенол", "Бензол", "Бензиловый спирт"],
+            "answer": "Бензойная кислота (C₆H₅COOH)",
+            "eq": "5C₆H₅CH₃ + 6KMnO₄ + 9H₂SO₄ → 5C₆H₅COOH + 3K₂SO₄ + 6MnSO₄ + 14H₂O",
+            "explain": "При окислении гомологов бензола α-углерод боковой цепи окисляется до -COOH (а остальные углероды цепи, если она длиннее, переходят в CO₂ или кислоты)."
+          }
+        ]
+      },
+      {
+        "id": "ch-8",
+        "topic": "arenes",
+        "title": "Цепочка 8: Нитрование и хлорирование толуола (два направления)",
+        "nodes": ["Толуол", "X₁ (на свету hν)", "X₂ (FeCl₃)", "2,4,6-тринитротолуол"],
+        "arrows": ["Cl₂, hν", "Cl₂, FeCl₃", "3HNO₃ (H₂SO₄)"],
+        "steps": [
+          {
+            "id": "c8-s1",
+            "prompt": "Стадия 1: Куда идёт хлор при реакции толуола с Cl₂ на свету (hν)?",
+            "options": [
+              "В боковую цепь (бензилхлорид C₆H₅CH₂Cl)",
+              "В орто- и пара-положения кольца",
+              "В мета-положение кольца",
+              "Происходит присоединение с образованием гексахлорана"
+            ],
+            "answer": "В боковую цепь (бензилхлорид C₆H₅CH₂Cl)",
+            "eq": "C₆H₅-CH₃ + Cl₂ →(hν) C₆H₅-CH₂Cl + HCl",
+            "explain": "Свет запускает радикальное замещение (SR) по алкильной группе -CH₃."
+          },
+          {
+            "id": "c8-s2",
+            "prompt": "Стадия 2: Куда идёт хлор при реакции толуола с Cl₂ в присутствии катализатора FeCl₃ (в темноте)?",
+            "options": [
+              "В орто- и пара-положения бензольного кольца",
+              "В мета-положение кольца",
+              "В метильную группу -CH₃",
+              "Реакция не идёт"
+            ],
+            "answer": "В орто- и пара-положения бензольного кольца",
+            "eq": "C₆H₅-CH₃ + Cl₂ →(FeCl₃) o-/p-Cl-C₆H₄-CH₃ + HCl",
+            "explain": "Метильная группа — ориентант I рода, поэтому в присутствии FeCl₃ замещение идёт в положения 2 и 4."
+          },
+          {
+            "id": "c8-s3",
+            "prompt": "Стадия 3: Как называется продукт исчерпывающего нитрования толуола нитрующей смесью?",
+            "options": [
+              "2,4,6-тринитротолуол (ТНТ / тол)",
+              "2,4,6-трибромтолуол",
+              "Нитробензол",
+              "Анилин"
+            ],
+            "answer": "2,4,6-тринитротолуол (ТНТ / тол)",
+            "eq": "C₆H₅-CH₃ + 3HNO₃ →(H₂SO₄ конц.) 2,4,6-(NO₂)₃C₆H₂-CH₃ + 3H₂O",
+            "explain": "Нитрующая смесь вводит три нитрогруппы в орто- и пара-положения относительно -CH₃."
+          }
+        ]
+      }
+    ]
+  </script>
+
+  <script>
+    (function () {
+      const STORAGE_KEY = "hydrocarbons_chains_trainer_v1";
+      let chains = [];
+      try {
+        chains = JSON.parse(document.getElementById("chains-data").textContent);
+      } catch (e) {
+        document.getElementById("chain-host").innerHTML = '<div class="card">Ошибка загрузки данных.</div>';
+        return;
+      }
+
+      const allSteps = [];
+      chains.forEach(ch => ch.steps.forEach(st => allSteps.push({ chain: ch, step: st })));
+
+      function shuffleFisherYates(arr) {
+        const copy = arr.slice();
+        for (let i = copy.length - 1; i > 0; i--) {
+          const j = Math.floor(Math.random() * (i + 1));
+          [copy[i], copy[j]] = [copy[j], copy[i]];
+        }
+        return copy;
+      }
+
+      let state = {
+        topic: "all",
+        chainIdx: 0,
+        order: chains.map(c => c.id),
+        optionOrder: {},
+        answers: {}
+      };
+
+      try {
+        const saved = JSON.parse(localStorage.getItem(STORAGE_KEY) || "null");
+        if (saved && Array.isArray(saved.order)) {
+          state = Object.assign(state, saved);
+        }
+      } catch (e) {}
+
+      function ensureOptionOrders() {
+        allSteps.forEach(({ step }) => {
+          if (!state.optionOrder[step.id]) {
+            state.optionOrder[step.id] = shuffleFisherYates(step.options);
+          }
+        });
+      }
+      ensureOptionOrders();
+
+      function saveState() {
+        try { localStorage.setItem(STORAGE_KEY, JSON.stringify(state)); } catch (e) {}
+      }
+
+      function getFilteredChains() {
+        const byId = new Map(chains.map(c => [c.id, c]));
+        const ordered = state.order.map(id => byId.get(id)).filter(Boolean);
+        return state.topic === "all" ? ordered : ordered.filter(c => c.topic === state.topic);
+      }
+
+      function updateStats() {
+        const total = allSteps.length;
+        const doneIds = Object.keys(state.answers);
+        const correct = doneIds.filter(id => state.answers[id].isCorrect).length;
+        const acc = doneIds.length ? Math.round((correct / doneIds.length) * 100) : 0;
+        document.getElementById("stat-progress").textContent = `${doneIds.length} / ${total}`;
+        document.getElementById("stat-correct").textContent = String(correct);
+        document.getElementById("stat-acc").textContent = `${acc}%`;
+      }
+
+      function renderChain() {
+        const list = getFilteredChains();
+        const host = document.getElementById("chain-host");
+        if (!list.length) {
+          host.innerHTML = '<div class="card">Нет цепочек по выбранному фильтру.</div>';
+          return;
+        }
+        if (state.chainIdx >= list.length) state.chainIdx = 0;
+        const ch = list[state.chainIdx];
+
+        let chainVisual = "";
+        ch.nodes.forEach((node, idx) => {
+          const stepAns = idx > 0 ? state.answers[ch.steps[idx - 1].id] : null;
+          let cls = "node";
+          if (stepAns) cls += " done";
+          chainVisual += `<span class="${cls}">${node}</span>`;
+          if (idx < ch.arrows.length) {
+            chainVisual += `<span class="arrow"><span>${ch.arrows[idx]}</span><span class="arrow-sym">&rarr;</span></span>`;
+          }
+        });
+
+        const stepsHtml = ch.steps.map((st, sIdx) => {
+          const savedAns = state.answers[st.id];
+          const opts = state.optionOrder[st.id] || st.options;
+          const optsHtml = opts.map(opt => {
+            let cls = "opt";
+            if (savedAns) {
+              if (opt === st.answer) cls += " correct";
+              else if (opt === savedAns.chosen && !savedAns.isCorrect) cls += " wrong";
+            }
+            const safeOpt = opt.replace(/"/g, "&quot;");
+            return `<button class="${cls}" type="button" data-sid="${st.id}" data-opt="${safeOpt}">${opt}</button>`;
+          }).join("");
+
+          const statusText = savedAns
+            ? (savedAns.isCorrect ? `<span style="color:var(--ok);">Верно</span>` : `<span style="color:var(--err);">Есть ошибка</span>`)
+            : `<span style="color:var(--muted);">Не решено</span>`;
+
+          const explainHtml = savedAns
+            ? `<div class="explain">
+                 <strong>${savedAns.isCorrect ? "Отлично!" : "Разбор:"}</strong> ${st.explain}<br/>
+                 <span class="eq">${st.eq}</span>
+               </div>`
+            : "";
+
+          return `
+            <div class="step-box ${!savedAns ? 'current' : ''}">
+              <div class="step-title">
+                <span>${st.prompt}</span>
+                ${statusText}
+              </div>
+              <div class="options">${optsHtml}</div>
+              ${explainHtml}
+            </div>
+          `;
+        }).join("");
+
+        host.innerHTML = `
+          <div class="card">
+            <div class="meta">
+              <span class="badge">Цепочка ${state.chainIdx + 1} из ${list.length}</span>
+              <span class="badge">${ch.title}</span>
+            </div>
+            <div class="chain-visual">${chainVisual}</div>
+            ${stepsHtml}
+            <div class="nav-row">
+              <button id="btn-prev" type="button">&larr; Предыдущая цепочка</button>
+              <button id="btn-next" class="primary" type="button">Следующая цепочка &rarr;</button>
+            </div>
+          </div>
+        `;
+
+        host.querySelectorAll(".opt").forEach(btn => {
+          btn.addEventListener("click", () => {
+            const sid = btn.getAttribute("data-sid");
+            const chosen = btn.getAttribute("data-opt");
+            const found = allSteps.find(x => x.step.id === sid);
+            if (!found) return;
+            state.answers[sid] = { chosen, isCorrect: chosen === found.step.answer };
+            saveState();
+            updateStats();
+            renderChain();
+          });
+        });
+
+        document.getElementById("btn-prev").addEventListener("click", () => {
+          state.chainIdx = (state.chainIdx - 1 + list.length) % list.length;
+          saveState();
+          renderChain();
+        });
+        document.getElementById("btn-next").addEventListener("click", () => {
+          state.chainIdx = (state.chainIdx + 1) % list.length;
+          saveState();
+          renderChain();
+        });
+      }
+
+      function renderReport() {
+        const total = allSteps.length;
+        const done = Object.keys(state.answers);
+        const correct = done.filter(id => state.answers[id].isCorrect).length;
+        const mistakes = done
+          .filter(id => !state.answers[id].isCorrect)
+          .map(id => {
+            const f = allSteps.find(x => x.step.id === id);
+            return f ? `- [${f.chain.title}] ${f.step.prompt} (ответ: ${f.step.answer})` : "";
+          })
+          .filter(Boolean);
+
+        const lines = [
+          "Отчёт: Тренажёр ЕГЭ — Цепочки реакций по углеводородам",
+          `Пройдено стадий: ${done.length} из ${total}`,
+          `Верно: ${correct}`,
+          mistakes.length ? "Ошибки для разбора:
+" + mistakes.join("
+") : "Ошибок нет."
+        ];
+        document.getElementById("report-text").value = lines.join("
+");
+      }
+
+      function switchTab(name) {
+        ["chains", "theory", "report"].forEach(t => {
+          document.getElementById("tab-" + t).classList.toggle("active", t === name);
+          document.getElementById("view-" + t).style.display = t === name ? "block" : "none";
+        });
+        if (name === "report") renderReport();
+      }
+
+      document.getElementById("tab-chains").addEventListener("click", () => switchTab("chains"));
+      document.getElementById("tab-theory").addEventListener("click", () => switchTab("theory"));
+      document.getElementById("tab-report").addEventListener("click", () => switchTab("report"));
+
+      document.querySelectorAll(".topic-btn").forEach(btn => {
+        btn.addEventListener("click", () => {
+          document.querySelectorAll(".topic-btn").forEach(b => b.classList.remove("active"));
+          btn.classList.add("active");
+          state.topic = btn.getAttribute("data-topic");
+          state.chainIdx = 0;
+          saveState();
+          renderChain();
+        });
+      });
+
+      document.getElementById("btn-shuffle").addEventListener("click", () => {
+        state.order = shuffleFisherYates(state.order);
+        allSteps.forEach(({ step }) => {
+          state.optionOrder[step.id] = shuffleFisherYates(step.options);
+        });
+        state.chainIdx = 0;
+        saveState();
+        renderChain();
+      });
+
+      document.getElementById("btn-reset").addEventListener("click", () => {
+        state.answers = {};
+        state.chainIdx = 0;
+        saveState();
+        updateStats();
+        renderChain();
+      });
+
+      document.getElementById("btn-copy").addEventListener("click", () => {
+        const ta = document.getElementById("report-text");
+        ta.focus();
+        ta.select();
+        let ok = false;
+        try { ok = document.execCommand("copy"); } catch (e) { ok = false; }
+        document.getElementById("copy-status").textContent = ok
+          ? "Скопировано"
+          : "Выделите текст и нажмите Ctrl+C";
+      });
+
+      updateStats();
+      renderChain();
+    })();
+  </script>
+</body>
+</html>
